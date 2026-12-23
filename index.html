@@ -183,14 +183,15 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 .swdot{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #cbd5e1}
 #sizeNum{font-size:20px;line-height:22px;min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
 .pop{position:absolute;left:50%;transform:translate(calc(-50% + var(--ox,0px)),var(--oy,0px));background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:12px;z-index:40;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;max-width:94vw}
-#colorPop{width:min(350px,calc(100vw - 8px));flex-wrap:nowrap;gap:2px;padding:8px 6px}
-#colorPop button{flex:0 1 54px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:#374151;padding:3px 0;border-radius:12px}
-#colorPop button i{display:block;width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+#colorPop,#erPop{width:max-content;max-width:calc(100vw - 8px);flex-wrap:nowrap;gap:3px;padding:6px}
+#colorPop button{flex:0 1 46px;width:46px;min-width:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#374151;padding:0;border-radius:12px}
+#colorPop button i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
 #colorPop button.on i{box-shadow:0 0 0 3px var(--ink)}
 #sizePop{width:min(340px,94vw)}
 #sizePop .ib{font-size:26px;background:#f1f5f9}
 #szIn{width:84px;height:46px;text-align:center;font:inherit;font-size:24px;font-weight:700;border:2px solid var(--acc);border-radius:12px;-webkit-user-select:text;user-select:text}
-#erOpts{display:none;gap:8px;width:100%;justify-content:center}#erOpts button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:84px;min-height:78px;padding:10px;border-radius:14px;background:#f1f5f9;color:#14213d;font-weight:700}#erOpts button i{display:block;border-radius:50%;background:#14213d}#erOpts button.on{background:#0f766e;color:#fff}#erOpts button.on i{background:#fff}
+#erOpts{display:none;gap:8px;width:100%;justify-content:center}#erOpts button,#erPop button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:84px;min-height:78px;padding:10px;border-radius:14px;background:#f1f5f9;color:#14213d;font-weight:700}#erOpts button i,#erPop button i{display:block;border-radius:50%;background:#14213d}#erOpts button.on,#erPop button.on{background:#0f766e;color:#fff}#erOpts button.on i,#erPop button.on i{background:#fff}
+#erPop button{flex:0 1 46px;width:46px;min-width:0;min-height:0;height:50px;justify-content:center;gap:3px;padding:0;font-size:10px;border-radius:12px}
 #szChips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
 #szChips button{min-width:38px;height:36px;border-radius:10px;background:#f1f5f9;font-weight:700}
 #szChips button.on{background:var(--acc);color:#fff}
@@ -275,7 +276,7 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #focusBtn{display:none;position:fixed;left:10px;bottom:10px;z-index:45;width:46px;height:46px;border-radius:50%;background:#0f766e;color:#fff;font-size:20px;opacity:.6;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #modeBtn{font-weight:900;font-size:19px;min-width:38px;height:38px;border-radius:12px;background:#0f766e;color:#fff;direction:ltr}
 #wSend{display:none}#viewer.w #wSend{display:flex}
-#viewer.w #recBtn,#viewer.w #selBtn,#viewer.w #mvBtn,#viewer.w #fixBtn,#viewer.w #ptrBtn,#viewer.w #curBtn,#viewer.w #redoBtn,#viewer.w #menuBtn,#viewer.w .pgt{display:none!important}
+#viewer.w #recBtn,#viewer.w #mvBtn,#viewer.w #fixBtn,#viewer.w #ptrBtn,#viewer.w #curBtn,#viewer.w #redoBtn,#viewer.w #menuBtn{display:none!important}
 #sigDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:56;padding:16px}#sigDlg.hidden{display:none}
 #sigDlg .box{background:#fff;border-radius:18px;padding:16px;width:min(420px,100%);max-height:94vh;overflow:auto}#sigDlg h3{margin:0 0 6px;font-size:18px}#sigDlg p{margin:0 0 8px;color:var(--mut);font-size:13.5px}
 #sigPad{width:100%;aspect-ratio:32/15;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff;margin-bottom:10px}#sigDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -442,7 +443,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=16</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=17</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -512,6 +513,7 @@ body.focus #focusBtn{display:block}
   <div class="btns"><button class="btn" id="recWatch">▶ مشاهدة</button><button class="btn" id="recShare">إرسال</button><button class="btn" id="recSave">حفظ على الجهاز</button><button class="btn danger" id="recDel">🗑 حذف</button><button class="btn ghost" id="recClose">إغلاق</button></div>
 </div></div>
 <div id="colorPop" class="pop hidden"></div>
+<div id="erPop" class="pop hidden"></div>
 <div id="sizePop" class="pop hidden">
   <button class="ib" id="szMinus">−</button>
   <input id="szIn" type="number" inputmode="numeric" min="1" max="40" value="1">
@@ -2240,6 +2242,16 @@ const FONTS = [
 const fnt = (f, fs) => { const F = FONTS[f || 0] || FONTS[0]; return `${F.st} ${fs}px ${F.fam}`.trim(); };
 
 const isSh = () => S.tool === 'shape' || S.tool === 'select';
+/* تحرير النص: أداة الكتابة، أو «تحديد» في W وقد حُدّد نص */
+const txtMode = () => S.tool === 'text' || (S.w && S.tool === 'select' && !!S.sel && S.sel.item.t === 'text');
+function wTextHit(i, pt) {       // في W يحدّد «تحديد» النص المكتوب أيضًا
+  if (!S.w || S.tool !== 'select') return false;
+  if (S.sel && S.sel.i === i && S.sel.item.t === 'text' && (S.ann[i] || []).includes(S.sel.item)) {
+    const b = textBox(S.sel.item), pd = 4 / S.scale;
+    if (badgeHit(pt, b.x + b.w + pd, b.y - pd) || txtHandles(S.sel.item).some(h => Math.hypot((pt.x - h.x) * S.scale, (pt.y - h.y) * S.scale) < 26)) return true;
+  }
+  return !!findText(i, pt) && !findInk(i, pt);
+}
 const SHAPE_T = new Set(['tbl', 'line', 'shade', 'nafes', 'circ', 'sq', 'img']), NAF_L = ['أ', 'ب', 'جـ', 'د'], NAF_GAP = .35;
 function shapeBox(it) {
   if (it.t === 'line') return it.v ? {x: it.x, y: it.y, w: 0, h: it.len} : {x: it.x, y: it.y, w: it.len, h: 0};
@@ -2493,13 +2505,14 @@ const zf = () => 1 / Math.max(1, S.zoom);   // كلما كبّرتَ صار ال
 function sizeFor(tool) { const n = S.size + 3;   // الرقم 1 يساوي ما كان سابقًا 4
   if (tool === 'text') return S.tsize; return +(({pen: 1.1, ul: .9, hl: 5}[tool] * n) * zf()).toFixed(3); }
 const ER_R = [3.5, 9, 18], ER_N = ['صغير', 'متوسط', 'كبير'];
+const W_SIZED = new Set(['pen', 'ul', 'hl', 'eraser']), W_PEN = [1, 3, 7];
 const erPx = () => ER_R[S.er];   // نصف قطر الممحاة بالبكسل على الشاشة، ثابت مهما كبّرت أو صغّرت
 function applyToolClass() { scroller.classList.toggle('drawing', S.tool !== 'hand'); scroller.classList.toggle('penonly', S.penOnly); scroller.classList.toggle('cpt', S.tool === 'copy'); }
-function setTool(t) { setTimeout(fpUpdate, 0); finishText(); if (t !== 'ptr') { try { ptrHide(); } catch (e) {} } if (S.mv && t !== 'move') { const o = S.mv.i; S.mv = null; requestDraw(o); } const old = S.sel; S.sel = null; if (old) requestDraw(old.i); const oi = S.inkSel; S.inkSel = null; S.marq = null; if (oi) requestDraw(oi.i); S.tool = t; if (t === 'lens') S.wOff = false; applyToolClass(); buildTools(); updateTxtBar(); updateObjBar(); try { wheelShow(); } catch (e) {} }
+function setTool(t) { setTimeout(fpUpdate, 0); finishText(); S.recent = null; if (t !== 'ptr') { try { ptrHide(); } catch (e) {} } if (S.mv && t !== 'move') { const o = S.mv.i; S.mv = null; requestDraw(o); } const old = S.sel; S.sel = null; if (old) requestDraw(old.i); const oi = S.inkSel; S.inkSel = null; S.marq = null; if (oi) requestDraw(oi.i); S.tool = t; if (t === 'lens') S.wOff = false; applyToolClass(); buildTools(); updateTxtBar(); updateObjBar(); try { wheelShow(); } catch (e) {} }
 $('#ptrBtn').onclick = () => { if (S.tool !== 'ptr') { S.ptrMode = 'arrow'; setTool('ptr'); } else if (S.ptrMode !== 'hl') { S.ptrMode = 'hl'; ptrHide(); buildTools(); toast('تظليل الكتابة: اسحب إصبعك على الكلمة'); } else { S.ptrMode = 'arrow'; setTool('hand'); } };
 $('#mvBtn').onclick = () => { if (S.tool !== 'move') { setTool('move'); } else setTool('hand'); };
 $('#fixBtn').onclick = () => { setTool('hand'); };
-$('#selBtn').onclick = () => { if (S.tool !== 'select') { setTool('select'); } else setTool('hand'); };
+$('#selBtn').onclick = () => { if (S.tool !== 'select') { setTool('select'); if (S.w) toast('المس ما كتبته لتحديده، ثم كبّره أو صغّره أو احذفه'); } else setTool('hand'); };
 /* W (وليد): المبسط وهو ما تُفتح عليه كل ملفات PDF والصور. Y (يحيى): الوضع العام كما هو. الدفاتر وأوراق الاختبار على Y دائمًا. */
 const W_TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['ul', 'خط'], ['hl', 'تظليل'], ['text', 'كتابة'], ['sign', 'توقيع'], ['eraser', 'ممحاة']];
 const SIG_ICON = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 17c3-1 6-9 8.500-9s-2 10 .500 10 3-5 4.500-5 1 3 4.500 2"/><path d="M3 21h18"/></svg>';
@@ -2572,25 +2585,35 @@ $('#sigUse').onclick = () => {
     setTool('shape'); S.sel = {i, item: it}; requestDraw(i); updateObjBar(); toast('اسحب التوقيع إلى مكانه، وكبّره من زاويته');
   }; im.src = src;
 };
+function erShow() {
+  const p = $('#erPop'), t = $('#tools').getBoundingClientRect(), v = $('#viewer').getBoundingClientRect();
+  $('#colorPop').classList.add('hidden'); $('#sizePop').classList.add('hidden'); p.style.bottom = (v.bottom - t.top + 6) + 'px'; p.classList.remove('hidden');
+}
 function buildTools() {
   const tr = $('#toolRow'); tr.innerHTML = '';
   for (const [k, label] of (S.w ? W_TOOLS : TOOLS)) {
     const b = document.createElement('button'); b.className = 'tb' + ((S.tool === k || (k === 'lens' && LENS.on)) ? ' on' : ''); b.innerHTML = (k === 'sign' ? SIG_ICON : icon(k)) + `<span>${label}</span>`; if (k === 'sign') { b.onclick = openSign; tr.append(b); continue; }
-    b.onclick = () => k === 'shape' ? shapeClick() : (k === 'lens') ? ((LENS.on || S.tool === 'lens') ? (lensClose(false), setTool('hand')) : lensStart()) : (S.tool === k && k !== 'hand') ? setTool('hand') : setTool(k); tr.append(b);
+    b.onclick = () => k === 'shape' ? shapeClick() : (k === 'lens') ? ((LENS.on || S.tool === 'lens') ? (lensClose(false), setTool('hand')) : lensStart()) : (S.tool === k && k !== 'hand') ? setTool('hand') : (setTool(k), W_SIZED.has(k) && S.w && erShow()); tr.append(b);
   }
   $('#colorBtn .swdot').style.background = S.color; $('#selBtn').classList.toggle('on', S.tool === 'select');
   $('#ptrBtn').classList.toggle('on', S.tool === 'ptr'); { const hl = S.tool === 'ptr' && S.ptrMode === 'hl', sp = $('#ptrBtn span'); sp.textContent = hl ? 'تظليل الكتابة' : 'مؤشر'; sp.style.fontSize = hl ? '9px' : ''; }
   $('#mvBtn').style.display = isSheet(S.book) ? '' : 'none'; $('#mvBtn').classList.toggle('on', S.tool === 'move'); $('#fixBtn').style.display = (S.tool === 'move' && isSheet(S.book)) ? '' : 'none';
-  const isT = S.tool === 'text' || S.tool === 'move', isE = S.tool === 'eraser', cur = isT ? S.tsize : isE ? S.esize : S.size;
+  const isT = txtMode() || S.tool === 'move', isE = S.tool === 'eraser', cur = isT ? S.tsize : isE ? S.esize : S.size;
   $('#sizeNum').textContent = isE ? ER_N[S.er] : cur; $('#sizeNum').style.fontSize = isE ? '13px' : '';
   ['#szMinus', '#szIn', '#szPlus', '#szChips'].forEach(q => { $(q).style.display = isE ? 'none' : ''; });
   const eo = $('#erOpts'); eo.style.display = isE ? 'flex' : 'none'; eo.innerHTML = '';
   if (isE) ER_N.forEach((n, k) => { const b = document.createElement('button'); b.className = S.er === k ? 'on' : ''; b.innerHTML = `<i style="width:${6 + k * 8}px;height:${6 + k * 8}px"></i>${n}`; b.onclick = () => { S.er = k; savePrefs(); buildTools(); }; eo.append(b); });
+  const ep = $('#erPop'), isP = W_SIZED.has(S.tool); ep.innerHTML = ''; $('#sizeBtn').style.display = (S.w && isP) ? 'none' : '';      /* في W: القلم والخط والتظليل والممحاة تعرض أحجامها مباشرة */
+  if (!(S.w && isP)) ep.classList.add('hidden');
+  else ER_N.forEach((n, k) => {
+    const b = document.createElement('button'); b.className = (isE ? S.er === k : S.size === W_PEN[k]) ? 'on' : ''; b.innerHTML = `<i style="width:${6 + k * 8}px;height:${6 + k * 8}px"></i>`; b.setAttribute('aria-label', n);
+    b.onclick = () => { if (isE) S.er = k; else S.size = W_PEN[k]; savePrefs(); buildTools(); ep.classList.add('hidden'); }; ep.append(b);
+  });
   $('#szIn').max = isT ? 200 : isE ? 30 : 40; $('#szPrev').style.display = (isT || isE) ? 'none' : '';
   const cp = $('#colorPop'); cp.innerHTML = '';
   COLORS.forEach((c, i) => {
-    const b = document.createElement('button'); b.className = S.color === c ? 'on' : ''; b.innerHTML = `<i style="background:${c}"></i>${COLOR_NAMES[i]}`;
-    b.onclick = () => { S.color = c; savePrefs(); buildTools(); cp.classList.add('hidden'); if (S.textEd) { S.textEd.ta.style.color = c; S.textEd.color = c; } else { changeSel({c}); inkColor(c); } }; cp.append(b);
+    const b = document.createElement('button'); b.className = S.color === c ? 'on' : ''; b.innerHTML = `<i style="background:${c}"></i>`; b.setAttribute('aria-label', COLOR_NAMES[i]);
+    b.onclick = () => { S.color = c; savePrefs(); buildTools(); cp.classList.add('hidden'); if (S.textEd) { S.textEd.ta.style.color = c; S.textEd.color = c; } else { changeSel({c}); inkColor(c); } recolorRecent(c); }; cp.append(b);
   });
   const ch = $('#szChips'); ch.innerHTML = '';
   (isT ? [10, 14, 20, 25, 30, 40, 50, 60, 80, 100] : isE ? [1, 2, 3, 4, 5, 6, 8, 10, 14, 20] : [1, 2, 3, 4, 5, 6, 8, 10, 14, 20]).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.className = cur === n ? 'on' : ''; b.onclick = () => setSize(n); ch.append(b); });
@@ -2606,7 +2629,7 @@ function changeSel(patch) {       // تغيير لون/حجم العنصر ال�
 }
 function setSize(n) {
   n = Math.round(+n); if (!(n >= 1)) return;
-  if (S.tool === 'text' || S.tool === 'move') { S.tsize = Math.min(200, n); savePrefs(); buildTools(); changeSel({fs: S.tsize}); }
+  if (txtMode() || S.tool === 'move') { S.tsize = Math.min(200, n); savePrefs(); buildTools(); changeSel({fs: S.tsize}); }
   else if (S.tool === 'eraser') { S.esize = Math.min(30, n); savePrefs(); buildTools(); }
   else { S.size = Math.min(40, n); savePrefs(); buildTools(); }
 }
@@ -2620,16 +2643,28 @@ $('#szIn').onchange = e => { e.target.value = S.tool === 'text' ? S.tsize : S.to
 $('#szMinus').onclick = () => setSize(S.size - 1); $('#szPlus').onclick = () => setSize(S.size + 1);
 function togglePop(id) {
   const pops = ['#colorPop', '#sizePop'].map($), p = $(id);
-  pops.forEach(x => x !== p && x.classList.add('hidden')); p.classList.toggle('hidden');
+  pops.forEach(x => x !== p && x.classList.add('hidden')); $('#erPop').classList.add('hidden'); p.classList.toggle('hidden');
   const t = $('#tools').getBoundingClientRect(), v = $('#viewer').getBoundingClientRect(); p.style.bottom = (v.bottom - t.top + 6) + 'px'; updateTxtBar();
 }
 $('#colorBtn').onclick = () => togglePop('#colorPop'); $('#sizeBtn').onclick = () => togglePop('#sizePop');
-addEventListener('pointerdown', e => { if (!e.target.closest('#shapePop,#toolRow')) $('#shapePop').classList.add('hidden'); if (!e.target.closest('#colorPop,#sizePop,#colorBtn,#sizeBtn')) $('#colorPop,#sizePop'.split(',')[0]).classList.add('hidden'), $('#sizePop').classList.add('hidden'); updateTxtBar(); });
+addEventListener('pointerdown', e => { if (!e.target.closest('#erPop,#toolRow')) $('#erPop').classList.add('hidden'); if (!e.target.closest('#shapePop,#toolRow')) $('#shapePop').classList.add('hidden'); if (!e.target.closest('#colorPop,#sizePop,#colorBtn,#sizeBtn')) $('#colorPop,#sizePop'.split(',')[0]).classList.add('hidden'), $('#sizePop').classList.add('hidden'); updateTxtBar(); });
 
 /* ----- التراجع والإعادة ----- */
 function removeItem(p, item) { const a = S.ann[p]; const k = a ? a.indexOf(item) : -1; if (k >= 0) a.splice(k, 1); }
 function insertItem(p, item, idx) { (S.ann[p] ||= []).splice(Math.min(idx, S.ann[p].length), 0, item); }
-function commit(ops) { if (!ops.length) return; S.undo.push(ops); S.redo.length = 0; updateUndoUI(); scheduleSave(); }
+/* في W: ما كتبته الآن في الصفحة يتبدل لونه إذا اخترت لونًا آخر، ما دمت على نفس الأداة والصفحة */
+function noteRecent(ops) {
+  if (!S.w) return;
+  for (const o of ops) if (o.type === 'add' && ['pen', 'ul', 'hl', 'text'].includes(o.item.t)) { if (!S.recent || S.recent.p !== o.p) S.recent = {p: o.p, items: []}; S.recent.items.push(o.item); }
+}
+function recolorRecent(c) {
+  const r = S.recent; if (!S.w || !r || !S.pages[r.p]) return;
+  const b = S.pages[r.p].el.getBoundingClientRect(), v = scroller.getBoundingClientRect();
+  if (Math.min(b.bottom, v.bottom) - Math.max(b.top, v.top) < Math.min(b.height, v.height) * .4) return;      // انتقلت إلى صفحة أخرى
+  const ops = r.items.filter(o => o.t === S.tool && o.c !== c && (S.ann[r.p] || []).includes(o)).map(item => { const prev = {c: item.c}; item.c = c; return {type: 'mod', p: r.p, item, prev, next: {c}}; });
+  if (ops.length) { commit(ops); requestDraw(r.p); }
+}
+function commit(ops) { if (!ops.length) return; noteRecent(ops); S.undo.push(ops); S.redo.length = 0; updateUndoUI(); scheduleSave(); }
 function updateUndoUI() { $('#undoBtn').disabled = !S.undo.length; $('#redoBtn').disabled = !S.redo.length; }
 function undo() {
   finishText(); const ops = S.undo.pop(); if (!ops) return;
@@ -2727,7 +2762,8 @@ pagesEl.addEventListener('pointerdown', e => {
   if (S.tool === 'cbox') { cbDown(e, cv, i, pt); return; }
   if (S.tool === 'move') { mvDown(e, cv, i, pt); return; }
   if (S.tool === 'ptr') { ptrDown(e, cv, i); return; }
-  if (S.tool === 'text') {
+  const wt = wTextHit(i, pt); if (wt && S.inkSel) { const oi = S.inkSel; S.inkSel = null; requestDraw(oi.i); }
+  if (S.tool === 'text' || wt) {
     if (S.sel && S.sel.i === i && !S.textEd && (S.ann[i] || []).includes(S.sel.item)) { const bb = textBox(S.sel.item), pd0 = 4 / S.scale; const it0 = S.sel.item, hs0 = txtHandles(it0).map(h => ({h, d: Math.hypot((pt.x - h.x) * S.scale, (pt.y - h.y) * S.scale)})).filter(o => o.d < 26).sort((u, v) => u.d - v.d), hh = hs0.length ? hs0[0].h : null;      // أقرب مقبض للمسة (المربع الصغير: الجانبي قرب الزاوية)
       if (badgeHit(pt, bb.x + bb.w + pd0, bb.y - pd0) && !(hh && hs0[0].d < Math.hypot((pt.x - (bb.x + bb.w + pd0)) * S.scale, (pt.y - (bb.y - pd0)) * S.scale))) { $('#tbDel').click(); return; }
       if (hh) {
@@ -3321,7 +3357,7 @@ function updateObjBar() {
 function updateTxtBar() {
   const bar = $('#txtBar'), sel = S.sel;
   const popOpen = !$('#colorPop').classList.contains('hidden') || !$('#sizePop').classList.contains('hidden');
-  const ok = !popOpen && (S.tool === 'text' || S.tool === 'move') && sel && !S.textEd && (S.ann[sel.i] || []).includes(sel.item) && !$('#viewer').classList.contains('hidden');
+  const ok = !popOpen && (txtMode() || S.tool === 'move') && sel && !S.textEd && (S.ann[sel.i] || []).includes(sel.item) && !$('#viewer').classList.contains('hidden');
   bar.classList.toggle('hidden', !ok); if (!ok) { bar._vis = false; return; }
   const ef = effText(sel.item); if (sel.item.fs0 === undefined) sel.item.fs0 = sel.item.fs; $('#tbFont').textContent = FONTS[sel.item.f || 0].n; { const mvm = S.tool === 'move'; $('#tbPin').style.display = mvm ? 'none' : ''; bar.querySelectorAll('[data-al]').forEach(b => { b.style.display = mvm ? 'none' : ''; }); } $('#tbSize').textContent = Math.round(ef.fs); $('#tbSize').classList.toggle('chg', Math.abs(sel.item.fs - sel.item.fs0) > .01); $('#tbPin').textContent = sel.item.pin ? '📌 فكّ' : '📌 ثبّت'; $('#tbPin').classList.toggle('on', !!sel.item.pin); bar.querySelectorAll('[data-al]').forEach(b => { b.style.display = ''; b.classList.toggle('on', sel.item.pin ? sel.item.al === b.dataset.al : false); });
   const t = $('#tools').getBoundingClientRect(), v = $('#viewer').getBoundingClientRect(), pr = S.pages[sel.i].el.getBoundingClientRect();
