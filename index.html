@@ -374,6 +374,8 @@ body.focus #focusBtn{display:block}
   #wheel{margin-left:-64px}
 }
 /* ===== المكتبة المضغوطة ===== */
+#updBadge .spin{display:block;font-size:20px;line-height:1;animation:pdfyspin .8s linear infinite}
+@keyframes pdfyspin{to{transform:rotate(360deg)}}
 #grid .card .tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:3px}
 #grid .card .tags span{font-size:10px;font-weight:800;border-radius:7px;padding:1px 6px;line-height:1.7}
 #grid .card .tags .tOpen{background:#dcfce7;color:#166534}
@@ -425,7 +427,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=11</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=12</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1547,12 +1549,31 @@ if (!window.Android) {
     i.onchange = () => { if (i.files[0]) scanner.load(i.files[0]); }; i.click();
   });
   window.__scan = scanner; sc.onclick = () => scanner.choose(); $('#libTools').prepend(sc);
+  setTimeout(async () => {                       /* استلام ما وصل من «مشاركة» (يحفظه sw.js في صندوق الوارد) */
+    try {
+      if (!window.caches || !await caches.has('inbox')) return;
+      const c = await caches.open('inbox'), pdfs = [], imgs = [];
+      for (const k of await c.keys()) {
+        const r = await c.match(k), b = await r.blob(); let name = decodeURIComponent(r.headers.get('x-name') || 'ملف');
+        const pdf = b.type === 'application/pdf' || /\.pdf$/i.test(name) || await b.slice(0, 5).text() === '%PDF-';
+        if (pdf && !/\.pdf$/i.test(name)) name += '.pdf';
+        (pdf ? pdfs : imgs).push(new File([b], name, {type: pdf ? 'application/pdf' : b.type})); await c.delete(k);
+      }
+      if (!pdfs.length && !imgs.length) return;
+      const before = new Set((await dbAll('meta')).map(m => m.id));
+      if (pdfs.length) await importFiles(pdfs);
+      if (imgs.length) await importImages(imgs);
+      const added = (await dbAll('meta')).filter(m => !before.has(m.id)); if (added.length === 1) await openBook(added[0].id);
+    } catch (e) { console.error(e); toast('تعذّر استلام الملف'); }
+  }, 800);
   if (window.WEB_VER) {                        /* زر التحديث: رقم الإصدار أخضر، أو أحمر عند وجود أحدث. لا يمس الملفات */
     const badge = document.createElement('button'); badge.id = 'updBadge'; badge.className = 'btn ghost'; $('#libTools').append(badge);
     const mine = window.WEB_VER; let latest = 0, busy = false;
     const paint = (c, t) => { badge.style.cssText = 'color:#fff;border-color:' + c + ';background:' + c; badge.textContent = t; };
+    const spin = (c, t) => { paint(c, t); badge.insertAdjacentHTML('afterbegin', '<span class="spin">↻</span>'); };
     const check = async manual => {
       if (busy) return;
+      if (manual) { busy = true; spin('#6b7280', 'جارٍ الفحص'); await new Promise(r => setTimeout(r, 1200)); busy = false; }
       try {
         const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'}); latest = +(await r.json()).version || 0; if (!latest) throw 0;
         if (latest > mine) paint('#c62828', '⬇ تحديث ' + latest); else paint('#15803d', '✓ إصدار ' + mine);
@@ -1561,7 +1582,7 @@ if (!window.Android) {
     };
     badge.onclick = async () => {
       if (busy) return; if (latest <= mine) return check(true);
-      busy = true; paint('#c62828', 'جارٍ التحديث…');
+      busy = true; spin('#c62828', 'جارٍ التحديث');
       try {
         const r = await fetch('index.html', {cache: 'reload'}); if (!r.ok) throw 0;
         for (const k of await caches.keys()) if (k.startsWith('pdfy-')) { const c = await caches.open(k); await c.put('index.html', r.clone()); await c.put('./', r.clone()); }
