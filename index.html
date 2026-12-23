@@ -237,15 +237,15 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #papDlg .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}#papDlg .chips button{padding:10px 14px;border-radius:12px;background:#f1f5f9;font-size:14px;font-weight:700;border:2px solid transparent}
 #papDlg .chips button.on{background:#d8f0ec;border-color:#0f766e;color:#0f5132}
 #papDlg .rowN{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}#papDlg .rowN button{width:44px;height:44px;border-radius:12px;background:#e8eefc;font-size:22px;font-weight:800;color:#1243b0}#papDlg .rowN b{min-width:30px;text-align:center;font-size:20px}
-#updDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:55;padding:20px}
-#updDlg .box{background:#fff;border-radius:18px;padding:20px;width:min(400px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
-#updDlg h3{margin:0 0 8px;font-size:18px}#updDlg p{margin:0 0 12px;color:var(--mut);line-height:1.7;font-size:14px}
+:is(#updDlg,#partDlg){position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:55;padding:20px}
+:is(#updDlg,#partDlg) .box{background:#fff;border-radius:18px;padding:20px;width:min(400px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+:is(#updDlg,#partDlg) h3{margin:0 0 8px;font-size:18px}:is(#updDlg,#partDlg) p{margin:0 0 12px;color:var(--mut);line-height:1.7;font-size:14px}
 #bkTitle{width:100%;font:inherit;font-size:20px;text-align:center;padding:10px 12px;border:2px solid var(--acc);border-radius:12px;margin-bottom:10px;-webkit-user-select:text;user-select:text}
-#updDlg .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-#updDlg .chips button{padding:8px 12px;border-radius:10px;background:#f1f5f9;font-size:13px;font-weight:700}
+:is(#updDlg,#partDlg) .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+:is(#updDlg,#partDlg) .chips button{padding:8px 12px;border-radius:10px;background:#f1f5f9;font-size:13px;font-weight:700}
 #bkMsg{min-height:22px;margin-bottom:10px;color:var(--ink);font-size:14px}
-#updDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
-#updDlg .box{max-height:92vh;overflow:auto}#updMsg{min-height:22px;margin:8px 0;font-size:14px;color:#14213d;white-space:pre-line}
+:is(#updDlg,#partDlg) .btns{display:flex;gap:8px;flex-wrap:wrap}
+:is(#updDlg,#partDlg) .box{max-height:92vh;overflow:auto}#updMsg{min-height:22px;margin:8px 0;font-size:14px;color:#14213d;white-space:pre-line}
 #bkDlg .chips button.on{background:var(--acc);color:#fff}
 #dlg p{white-space:pre-line}
 #libTools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 12px 10px;background:var(--bar);border-bottom:1px solid var(--line)}
@@ -272,6 +272,12 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #recDlg .box{background:#fff;border-radius:18px;padding:20px;width:min(380px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #recDlg h3{margin:0 0 8px;font-size:18px}#recMsg{margin:0 0 14px;color:var(--mut);line-height:1.7}#recDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
 #focusBtn{display:none;position:fixed;left:10px;bottom:10px;z-index:45;width:46px;height:46px;border-radius:50%;background:#0f766e;color:#fff;font-size:20px;opacity:.6;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#modeBtn{font-weight:900;font-size:19px;min-width:38px;height:38px;border-radius:12px;background:#0f766e;color:#fff;direction:ltr}
+#wSend{display:none}#viewer.w #wSend{display:flex}
+#viewer.w #recBtn,#viewer.w #selBtn,#viewer.w #mvBtn,#viewer.w #fixBtn,#viewer.w #ptrBtn,#viewer.w #curBtn,#viewer.w #redoBtn,#viewer.w #menuBtn,#viewer.w .pgt{display:none!important}
+#sigDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:56;padding:16px}#sigDlg.hidden{display:none}
+#sigDlg .box{background:#fff;border-radius:18px;padding:16px;width:min(420px,100%);max-height:94vh;overflow:auto}#sigDlg h3{margin:0 0 6px;font-size:18px}#sigDlg p{margin:0 0 8px;color:var(--mut);font-size:13.5px}
+#sigPad{width:100%;aspect-ratio:32/15;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff;margin-bottom:10px}#sigDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
 body.focus #top,body.focus #tools{display:none!important}
 body.focus #focusBtn{display:block}
 @media (max-height:560px){
@@ -296,9 +302,9 @@ body.focus #focusBtn{display:block}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;z-index:80;font-size:14px;max-width:90vw;text-align:center}
 
 /* شريط «رجوع» ثابت أعلى الشاشة لكل نافذة داخل منهجي (لا يتحرك ولا يخرج عن الشاشة) */
-#bkDlg,#papDlg,#expDlg,#updDlg,#rlDlg,#rpDlg,#dlg{display:flex;overflow-y:auto;overscroll-behavior:contain;padding:68px 14px 16px!important;align-items:flex-start}
-#bkDlg.hidden,#papDlg.hidden,#expDlg.hidden,#updDlg.hidden,#rlDlg.hidden,#rpDlg.hidden,#dlg.hidden{display:none}
-#bkDlg>.box,#papDlg>.box,#expDlg>.box,#updDlg>.box,#rlDlg>.box,#rpDlg>.box,#dlg>.box{margin:auto;max-height:none!important;overflow:visible!important}
+#bkDlg,#papDlg,#expDlg,:is(#updDlg,#partDlg),#rlDlg,#rpDlg,#dlg{display:flex;overflow-y:auto;overscroll-behavior:contain;padding:68px 14px 16px!important;align-items:flex-start}
+#bkDlg.hidden,#papDlg.hidden,#expDlg.hidden,:is(#updDlg,#partDlg).hidden,#rlDlg.hidden,#rpDlg.hidden,#dlg.hidden{display:none}
+#bkDlg>.box,#papDlg>.box,#expDlg>.box,:is(#updDlg,#partDlg)>.box,#rlDlg>.box,#rpDlg>.box,#dlg>.box{margin:auto;max-height:none!important;overflow:visible!important}
 .rbar{position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(180deg,#e5e7eb,#cbd5e1);border-bottom:1px solid #9ca3af;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .rbar button{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;background:#374151;color:#fff;font-weight:800;font-size:15px}
 .rbar button:active{background:#111827}
@@ -337,6 +343,7 @@ body.focus #focusBtn{display:block}
   #viewer #backBtn{top:6px;right:54px}
   #viewer #menuBtn{top:6px;left:54px}
   #viewer #top #rotBtn{top:6px;left:100px;color:#0f766e}
+  #viewer #top #modeBtn{top:6px;left:146px;font-size:19px;background:#0f766e;color:#fff}
   #viewer .pgbox{left:54px;bottom:6px;display:flex;align-items:center;gap:2px;direction:ltr;padding:0 2px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:12px}
   #viewer #top .pgbox .ib{width:30px;height:32px;box-shadow:none}
   #viewer .pgbox input{width:40px;height:28px}
@@ -427,7 +434,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=12</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=13</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -463,6 +470,7 @@ body.focus #focusBtn{display:block}
       <button class="ib" id="nextBtn" title="التالية"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18" transform="scale(-1 1) translate(-24 0)"/></svg></button>
     </div>
     <button class="ib" id="rotBtn" title="قلب الشاشة" style="display:none"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(-45 12 12)"/><path d="M15 2.5a10 10 0 0 1 6.5 6.5M9 21.5A10 10 0 0 1 2.5 15"/></svg></button>
+    <button class="ib" id="modeBtn" title="تبديل الوضع"></button>
     <button class="ib" id="menuBtn" title="المزيد"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
     <div id="menu" class="hidden"></div>
   </div>
@@ -479,6 +487,7 @@ body.focus #focusBtn{display:block}
       <button class="tb" id="curBtn"><b id="curIc">☝</b><span id="curTx">إصبع</span></button>
       <button class="tb" id="sizeBtn"><b id="sizeNum">1</b><span>الحجم</span></button>
       <div class="sep"></div>
+      <button class="tb" id="wSend"><svg class="ic" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l5-5"/></svg><span>إرسال</span></button>
       <button class="ib" id="undoBtn" title="تراجع"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></button>
       <button class="ib" id="redoBtn" title="إعادة"><svg class="ic" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/></svg></button>
     </div>
@@ -516,6 +525,12 @@ body.focus #focusBtn{display:block}
   <span class="sep"></span><button class="ib w" data-al="c">وسط</button><button class="ib w" data-al="r">يمين</button><span class="sep"></span>
   <button class="ib w" id="tbPin">📌 تثبيت</button><button class="ib" id="tbEdit" title="تعديل النص">✎</button><button class="ib w del" id="tbDel" title="حذف">🗑 حذف</button><button class="ib w" id="tbPaste" title="لصق آخر نص نسخته">📋 لصق</button>
 </div>
+<div id="sigDlg" class="hidden"><div class="box">
+  <h3>✍️ التوقيع</h3>
+  <p id="sigHint">وقّع بإصبعك داخل المربع، أو اختر صورة توقيعك.</p>
+  <canvas id="sigPad" width="640" height="300"></canvas>
+  <div class="btns"><button class="btn" id="sigUse">ضع التوقيع</button><button class="btn ghost" id="sigNew">توقيع جديد</button><button class="btn ghost" id="sigImg">صورة توقيع</button><button class="btn ghost" id="sigClose">إغلاق</button></div>
+</div></div>
 <div id="bkDlg" class="hidden"><div class="box">
   <h3>💾 حفظ</h3>
   <p>غيّر الاسم إن أردت، ثم اضغط «حفظ» فتظهر لك كل الخيارات (تيليجرام، واتساب، ملفات…).</p>
@@ -531,11 +546,17 @@ body.focus #focusBtn{display:block}
   <p>الأسطر خفيفة جدًا. اكتب بأداة «نص» فتلتصق الكتابة بالسطر، ولصق نص من عدة أسطر يوزّعه سطرًا سطرًا. لتحريك كلمة أو سطر استعمل «تحريك» ثم «تثبيت».</p>
   <div class="btns"><button class="btn" id="papClose">تم</button></div>
 </div></div>
+<div id="partDlg" class="hidden"><div class="box">
+  <h3>📦 المكتبة كبيرة: على أجزاء</h3>
+  <p>احفظ كل جزء. وعند الاستيراد اختر الأجزاء كلها معًا.</p>
+  <div id="partList" style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto"></div>
+  <div class="btns"><button class="btn ghost" id="partClose">إغلاق</button></div>
+</div></div>
 <div id="updDlg" class="hidden"><div class="box">
   <h3>📦 التصدير والاستيراد</h3>
   <p id="updVer" hidden></p><button id="updChk" hidden></button><div id="updMsg"></div>
   <div class="btns"><button class="btn" id="updFull">⬆ تصدير الكل</button><button class="btn" id="updRestore">⬇ استيراد</button><button class="btn ghost" id="updClose">إغلاق</button></div>
-  <input type="file" id="allFile" hidden>
+  <input type="file" id="allFile" multiple hidden>
 </div></div>
 <div id="expDlg" class="hidden"><div class="box">
   <h3>إرسال صفحات كملف PDF</h3>
@@ -983,10 +1004,18 @@ async function showLibrary() {
 /* علامتا البطاقة: «فُتح» لهذه الجلسة (تُمسح بإغلاق البرنامج)، و«مكرر» للمتشابه */
 const opens = () => { try { return JSON.parse(sessionStorage.getItem('pdfy-opens') || '{}'); } catch (e) { return {}; } };
 const countOpen = id => { const o = opens(); o[id] = (o[id] || 0) + 1; try { sessionStorage.setItem('pdfy-opens', JSON.stringify(o)); } catch (e) {} };
-const hashes = new Map();
+/* بصمة خفيفة: الحجم + عيّنات من أول الملف ووسطه وآخره، وتُحفظ فلا تُحسب مرة أخرى */
+const fps = (() => { try { return JSON.parse(localStorage.getItem('muallim-fp') || '{}'); } catch (e) { return {}; } })();
 async function fileKey(id) {
-  if (!hashes.has(id)) { const f = await dbGet('files', id); if (!f) return null; const h = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); hashes.set(id, Array.from(new Uint8Array(h), x => x.toString(16)).join('')); }
-  return hashes.get(id);
+  if (!fps[id]) {
+    const f = await dbGet('files', id); if (!f) return null;
+    const c = 65536, mid = Math.max(0, (f.size >> 1) - c / 2);
+    const data = f.size <= 3 * c ? f : new Blob([f.slice(0, c), f.slice(mid, mid + c), f.slice(f.size - c)]);
+    const h = await crypto.subtle.digest('SHA-256', await data.arrayBuffer());
+    fps[id] = f.size + ':' + Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('muallim-fp', JSON.stringify(fps)); } catch (e) {}
+  }
+  return fps[id];
 }
 async function markCards(books) {
   const cards = new Map([...document.querySelectorAll('#grid .card')].map(c => [c.dataset.id, c]));
@@ -1052,40 +1081,104 @@ function openUpd() { $('#updVer').textContent = 'الإصدار الحالي: ' 
 $('#updOpen').onclick = openUpd; $('#updClose').onclick = () => $('#updDlg').classList.add('hidden');
 $('#updFull').onclick = () => { $('#updDlg').classList.add('hidden'); exportAll(); };
 $('#updRestore').onclick = () => { $('#updDlg').classList.add('hidden'); $('#allFile').click(); };
-$('#allFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importAll(f); };
-/* تصدير واحد يضم كل شيء: ملفات PDF والصور والدفاتر والكتابة والتسجيلات والإعدادات */
+$('#allFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) importAll(...f); };
+/* تصدير واحد يضم كل شيء. الملفات تُلحق كما هي (دون ترميز) فلا تُحمَّل في الذاكرة،
+   والمكتبة الكبيرة تُقسَّم إلى أجزاء، كل جزء يُستورد وحده. الصيغة: «PDFY2» ثم طول الفهرس ثم الفهرس ثم الملفات. */
 let busyAll = false;
+const PART_MAX = +window.__partMax || 400 * 1048576;
+async function buildParts() {
+  const ls = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('ub-') !== 0 && k.indexOf('tb_') !== 0) ls[k] = localStorage.getItem(k); }
+  const items = [];                                   /* كل عنصر: كتاب بملفه وكتابته، أو تسجيل */
+  for (const m of await dbAll('meta')) {
+    const f = await dbGet('files', m.id), ann = await dbGet('ann', m.id);
+    items.push({book: {meta: m, ann}, blob: f || null, size: (f ? f.size : 0) + JSON.stringify(ann || {}).length});
+  }
+  for (const r of await dbAll('recs')) { const {blob, ...rec} = r; items.push({rec, blob: blob || null, size: blob ? blob.size : 0}); }
+  const parts = [[]]; let size = 0;
+  for (const it of items) {
+    if (size && size + it.size > PART_MAX) { parts.push([]); size = 0; }
+    parts[parts.length - 1].push(it); size += it.size;
+  }
+  const day = new Date().toISOString().slice(0, 10), ext = window.Android ? '.pdfy' : '.txt', type = window.Android ? 'application/octet-stream' : 'text/plain';
+  return parts.map((list, i) => {
+    const title = 'PDF-Y كامل ' + day + (parts.length > 1 ? ` جزء ${i + 1} من ${parts.length}` : '');
+    const blobs = [], put = x => x.blob ? (blobs.push(x.blob), {n: blobs.length - 1, size: x.blob.size, type: x.blob.type}) : null;
+    const index = {app: 'pdf-teacher', title, created: Date.now(), part: i + 1, parts: parts.length, ls: i ? {} : ls,
+      books: list.filter(x => x.book).map(x => ({...x.book, file: put(x)})), recs: list.filter(x => x.rec).map(x => ({rec: x.rec, file: put(x)}))};
+    const head = new TextEncoder().encode(JSON.stringify(index));
+    return new File(['PDFY2\n', String(head.length).padStart(12, '0'), head, ...blobs], title + ext, {type});
+  });
+}
+const mb = n => (n / 1048576).toFixed(1) + ' ميغابايت';
+function saveFile(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 600000); }
+async function sendFile(file) {
+  if (file.size > 90 * 1048576 || !navigator.share || !navigator.canShare || !navigator.canShare({files: [file]})) { saveFile(file); toast('حُفظ في التنزيلات (' + mb(file.size) + ')', 4000); return; }
+  try { await navigator.share({files: [file], title: file.name}); }
+  catch (e) {
+    if (e.name === 'AbortError') throw e;
+    if (e.name === 'NotAllowedError' && await ask({title: 'الملف جاهز', msg: file.name, ok: 'إرسال'})) { try { await navigator.share({files: [file], title: file.name}); } catch (x) { if (x.name === 'AbortError') throw x; saveFile(file); } }
+    else saveFile(file);                          /* تعذّرت المشاركة: يُحفظ في التنزيلات */
+  }
+}
 async function exportAll() {
   if (busyAll) return; busyAll = true;
   try {
     if (S.book) await saveNow();
     toast('جارٍ تجهيز كل الملفات…', 0);
-    const d = await UB._dump(), t = new Date().toISOString().slice(0, 10), title = 'PDF-Y كامل ' + t;
-    const text = 'UBK1\n' + JSON.stringify({app: 'pdf-teacher', appName: 'بي دي اف', title, created: Date.now(), ls: d.ls, idb: d.idb});
-    const nm = title + (window.Android ? '.pdfy' : '.txt'), file = new File([text], nm, {type: window.Android ? 'application/octet-stream' : 'text/plain'});
-    toast(`النسخة جاهزة (${(file.size / 1048576).toFixed(1)} ميغابايت)`);
-    const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-    if (!navigator.share || !navigator.canShare || !navigator.canShare({files: [file]})) download();
-    else try { await navigator.share({files: [file], title: nm}); }
-    catch (e) {
-      if (e.name === 'AbortError') throw e;
-      if (e.name === 'NotAllowedError' && await ask({title: 'الملف جاهز', msg: nm, ok: 'إرسال'})) { try { await navigator.share({files: [file], title: nm}); } catch (x) { if (x.name === 'AbortError') throw x; download(); } }
-      else download();                          /* تعذّرت المشاركة (ملف كبير مثلًا): يُحفظ في التنزيلات */
-    }
-    markBackup();
+    const files = await buildParts();
+    if (files.length === 1) { toast(`النسخة جاهزة (${mb(files[0].size)})`); await sendFile(files[0]); markBackup(); }
+    else { $('#toast').classList.add('hidden'); showParts(files); }
   } catch (e) { if (!e || e.name !== 'AbortError') { console.error(e); toast('تعذّر التصدير'); } }
   busyAll = false;
 }
+function showParts(files) {
+  const dlg = $('#partDlg'), box = $('#partList'), done = new Set(); box.innerHTML = '';
+  files.forEach((f, i) => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = `حفظ الجزء ${i + 1} من ${files.length} — ${mb(f.size)}`;
+    b.onclick = async () => { try { await sendFile(f); } catch (e) { return; } done.add(i); b.textContent = `✓ الجزء ${i + 1} — ${mb(f.size)}`; b.classList.add('ghost'); if (done.size === files.length) markBackup(); };
+    box.append(b);
+  });
+  dlg.classList.remove('hidden');
+}
+$('#partClose').onclick = () => $('#partDlg').classList.add('hidden');
 /* الاستيراد يضيف ما في النسخة إلى الموجود، ولا يحذف شيئًا */
-async function importAll(file) {
-  if (await file.slice(0, 5).text() !== 'UBK1\n') return restoreBackup(file);   /* النسخ القديمة */
-  try {
-    toast('جارٍ الاستيراد…', 0);
-    const d = JSON.parse((await file.text()).slice(5));
-    if (d.app !== 'pdf-teacher') { toast('هذا الملف يخصّ تطبيقًا آخر'); return; }
-    await UB._restore(d, {merge: true});
-    toast('تم الاستيراد ✓'); setTimeout(() => location.reload(), 900);
-  } catch (e) { console.error(e); toast('تعذّر استيراد الملف'); }
+async function importPart(file) {
+  const n = +(await file.slice(6, 18).text()), x = JSON.parse(await file.slice(18, 18 + n).text());
+  if (x.app !== 'pdf-teacher') throw new Error('app');
+  const starts = []; let pos = 18 + n;
+  for (const f of [...x.books, ...x.recs].map(o => o.file).filter(Boolean).sort((p, q) => p.n - q.n)) { starts[f.n] = pos; pos += f.size; }
+  if (pos !== file.size) throw new Error('ناقص');
+  const cut = f => file.slice(starts[f.n], starts[f.n] + f.size, f.type);
+  for (const b of x.books) {
+    if (b.file) await dbPut('files', cut(b.file), b.meta.id);
+    await dbPut('ann', b.ann || {}, b.meta.id); await dbPut('meta', b.meta);
+  }
+  for (const r of x.recs) await dbPut('recs', r.file ? {...r.rec, blob: cut(r.file)} : r.rec);
+  for (const k in x.ls) localStorage.setItem(k, x.ls[k]);
+  return x;
+}
+async function importAll(...files) {
+  const head = await files[0].slice(0, 6).text();
+  if (files.length === 1 && head !== 'PDFY2\n' && head.slice(0, 5) !== 'UBK1\n') return restoreBackup(files[0]);   /* النسخ القديمة */
+  let ok = 0, bad = 0, total = 0; const got = new Set();
+  for (const [i, file] of files.entries()) {
+    try {
+      toast(files.length > 1 ? `جارٍ الاستيراد ${i + 1} من ${files.length}…` : 'جارٍ الاستيراد…', 0);
+      const h = await file.slice(0, 6).text();
+      if (h === 'PDFY2\n') { const x = await importPart(file); total = x.parts; got.add(x.part); }
+      else if (h.slice(0, 5) === 'UBK1\n') {
+        const d = JSON.parse((await file.text()).slice(5));
+        if (d.app !== 'pdf-teacher') throw new Error('app');
+        await UB._restore(d, {merge: true});
+      } else throw new Error('type');
+      ok++;
+    } catch (e) { console.error(e); bad++; }
+  }
+  if (!ok) { toast('تعذّر استيراد الملف'); return; }
+  const left = total > got.size;
+  toast(bad ? 'تم الاستيراد، لكن تعذّر بعض الملفات' : left ? `تم استيراد ${got.size} من ${total} أجزاء، أضف الباقي` : 'تم الاستيراد ✓', 0);
+  setTimeout(() => location.reload(), bad || left ? 3500 : 900);
 }
 $('#updChk').onclick = async () => {
   const m = $('#updMsg'); m.textContent = 'جارٍ التحقق…';
@@ -1525,7 +1618,7 @@ window.__back = () => {
   const shown = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
   if (window.__scan && window.__scan.back()) return true;
   const ub = document.getElementById('ub-dlg'); if (ub && !ub.hidden) { ub.hidden = true; return true; }
-  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['expDlg'], ['menu']]) {
+  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['partDlg', 'partClose'], ['sigDlg', 'sigClose'], ['expDlg'], ['menu']]) {
     if (!shown(dlg)) continue;
     const c = btn ? document.getElementById(btn) : document.querySelector('#' + dlg + ' [id$="Close"], #' + dlg + ' [id$="Cancel"]');
     if (c) c.click(); else document.getElementById(dlg).classList.add('hidden');
@@ -1535,7 +1628,7 @@ window.__back = () => {
   return false;
 };
 if (!window.Android) {                          /* في المتصفح: زر رجوع الجوال يعمل مثل «رجوع» داخل التطبيق */
-  const open = () => ['viewer', 'scan', 'dlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
+  const open = () => ['viewer', 'scan', 'dlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'partDlg', 'sigDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
   const guard = () => { if (open() && !(history.state && history.state.pdfy)) history.pushState({pdfy: 1}, ''); };
   addEventListener('click', () => setTimeout(guard, 500), true);
   addEventListener('popstate', () => { if (window.__back()) setTimeout(guard, 500); });
@@ -1718,7 +1811,7 @@ async function openBook(id) {
     for (let i = 0; i < S.doc.numPages; i++) makePage(i, v.width, v.height);
     S.io?.disconnect();
     S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
-    setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
+    applyMode(!isSheet(meta)); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
     toast('', 1);
   } catch (e) { console.error(e); toast('تعذّر فتح الكتاب'); showLibrary(); }
 }
@@ -1727,6 +1820,7 @@ async function closeBook() {
   if (LENS.on) lensClose(false);
   if (REC.on) recStop(); REC.armed = false; renderRecBar();
   if (S.focus) setFocus(false);
+  setTool('hand'); $('#sigDlg').classList.add('hidden');       /* حتى لا يبقى شريط العنصر المحدّد ظاهرًا في المكتبة */
   finishText(); await saveNow(); await saveMeta();
   S.io?.disconnect(); for (const P of S.pages) P.task?.cancel();
   S.task?.destroy(); S.task = null; if (S.url) { URL.revokeObjectURL(S.url); S.url = null; } S.doc = null; S.book = null; S.pages = []; pagesEl.innerHTML = '';
@@ -2398,10 +2492,82 @@ $('#ptrBtn').onclick = () => { if (S.tool !== 'ptr') { S.ptrMode = 'arrow'; setT
 $('#mvBtn').onclick = () => { if (S.tool !== 'move') { setTool('move'); } else setTool('hand'); };
 $('#fixBtn').onclick = () => { setTool('hand'); };
 $('#selBtn').onclick = () => { if (S.tool !== 'select') { setTool('select'); } else setTool('hand'); };
+/* W (وليد): المبسط وهو ما تُفتح عليه كل ملفات PDF والصور. Y (يحيى): الوضع العام كما هو. الدفاتر وأوراق الاختبار على Y دائمًا. */
+const W_TOOLS = [['pen', 'قلم'], ['ul', 'خط'], ['hl', 'تظليل'], ['text', 'كتابة'], ['sign', 'توقيع'], ['eraser', 'ممحاة']];
+const SIG_ICON = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 17c3-1 6-9 8.500-9s-2 10 .500 10 3-5 4.500-5 1 3 4.500 2"/><path d="M3 21h18"/></svg>';
+function applyMode(w) {
+  S.w = w; $('#viewer').classList.toggle('w', w);
+  const m = $('#modeBtn'); m.textContent = w ? 'Y' : 'W'; m.style.display = isSheet(S.book) ? 'none' : '';
+}
+$('#modeBtn').onclick = () => {
+  if (LENS.on) lensClose(false); if (REC.on) { toast('أوقف التسجيل أولًا'); return; }
+  finishText(); $('#menu').classList.add('hidden'); $('#shapePop').classList.add('hidden'); S.drawKind = null;
+  applyMode(!S.w); setTool('hand'); layout(true); toast(S.w ? 'W — المبسط' : 'Y — العام');
+};
+$('#wSend').onclick = () => shareWhole();
+/* لمس توقيع موضوع سابقًا يحدّده من جديد لتحريكه أو تكبيره أو حذفه */
+$('#pages').addEventListener('click', e => {
+  if (!S.w || S.tool !== 'hand') return; const el = e.target.closest('.page'); if (!el) return; const i = +el.dataset.i, r = el.getBoundingClientRect();
+  const it = findShape(i, {x: (e.clientX - r.left) / S.scale, y: (e.clientY - r.top) / S.scale}); if (!it || it.t !== 'img') return;
+  setTool('shape'); S.sel = {i, item: it}; requestDraw(i); updateObjBar();
+});
+
+/* ----- التوقيع: يُرسم أو تُختار صورته مرة واحدة، ويُحفظ على الجهاز ----- */
+const SIG = {down: false, dirty: false};
+const sigGet = () => { try { return localStorage.getItem('muallim-sig') || ''; } catch (e) { return ''; } };
+const sigPad = $('#sigPad'), sigX = sigPad.getContext('2d');
+function sigMode(saved) {
+  sigX.clearRect(0, 0, sigPad.width, sigPad.height); SIG.dirty = false; SIG.saved = saved;
+  if (saved) { const im = new Image(); im.onload = () => { const k = Math.min(1, sigPad.width / im.width, sigPad.height / im.height); sigX.drawImage(im, (sigPad.width - im.width * k) / 2, (sigPad.height - im.height * k) / 2, im.width * k, im.height * k); }; im.src = saved; }
+  $('#sigNew').style.display = saved ? '' : 'none';
+  $('#sigHint').textContent = saved ? 'هذا توقيعك المحفوظ.' : 'وقّع بإصبعك داخل المربع، أو اختر صورة توقيعك.';
+}
+function openSign() { finishText(); sigMode(sigGet()); $('#sigDlg').classList.remove('hidden'); }
+const sigPt = e => { const r = sigPad.getBoundingClientRect(); return [(e.clientX - r.left) * sigPad.width / r.width, (e.clientY - r.top) * sigPad.height / r.height]; };
+sigPad.addEventListener('pointerdown', e => { if (SIG.saved) return; e.preventDefault(); SIG.down = true; sigPad.setPointerCapture(e.pointerId); [SIG.x, SIG.y] = sigPt(e); sigX.fillStyle = '#0b2a6f'; sigX.beginPath(); sigX.arc(SIG.x, SIG.y, 3, 0, 6.2832); sigX.fill(); SIG.dirty = true; });
+sigPad.addEventListener('pointermove', e => { if (!SIG.down) return; const [x, y] = sigPt(e); sigX.strokeStyle = '#0b2a6f'; sigX.lineWidth = 6; sigX.lineCap = sigX.lineJoin = 'round'; sigX.beginPath(); sigX.moveTo(SIG.x, SIG.y); sigX.lineTo(x, y); sigX.stroke(); SIG.x = x; SIG.y = y; });
+['pointerup', 'pointercancel'].forEach(ev => sigPad.addEventListener(ev, () => { SIG.down = false; }));
+function sigTrim(cv) {                              /* قصّ الفراغ حول التوقيع */
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 9; o.height = y1 - y0 + 9; o.getContext('2d').drawImage(cv, x0, y0, x1 - x0 + 1, y1 - y0 + 1, 4, 4, x1 - x0 + 1, y1 - y0 + 1); return o;
+}
+$('#sigImg').onclick = () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'sigFile'; inp.style.display = 'none'; document.body.append(inp);
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.remove(); if (!f) return;
+    try {
+      const im = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      const x = cv.getContext('2d'); x.drawImage(im, 0, 0, cv.width, cv.height);
+      const id = x.getImageData(0, 0, cv.width, cv.height), d = id.data;
+      let hi = 0; for (let i = 0; i < d.length; i += 4) hi += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; const paper = hi / (d.length / 4);
+      for (let i = 0; i < d.length; i += 4) { const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; d[i + 3] = Math.min(d[i + 3], Math.max(0, Math.min(255, (paper * .82 - l) * 6))); }   /* إزالة خلفية الورقة */
+      x.putImageData(id, 0, 0); const t = sigTrim(cv); if (!t) throw 0;
+      const src = t.toDataURL('image/png'); localStorage.setItem('muallim-sig', src); sigMode(src);
+    } catch (e) { toast('تعذّر قراءة صورة التوقيع'); }
+  };
+  inp.click();
+};
+$('#sigNew').onclick = () => { try { localStorage.removeItem('muallim-sig'); } catch (e) {} sigMode(''); };
+$('#sigClose').onclick = () => $('#sigDlg').classList.add('hidden');
+$('#sigUse').onclick = () => {
+  let src = SIG.saved;
+  if (!src) { const t = SIG.dirty && sigTrim(sigPad); if (!t) { toast('وقّع أولًا'); return; } src = t.toDataURL('image/png'); try { localStorage.setItem('muallim-sig', src); } catch (e) {} }
+  const im = new Image(); im.onload = () => {
+    $('#sigDlg').classList.add('hidden');
+    const i = S.cur, P = S.pages[i], sr = scroller.getBoundingClientRect(), pr = P.el.getBoundingClientRect(), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const px = (cl(sr.left + sr.width / 2, pr.left, pr.right) - pr.left) / S.scale, py = (cl(sr.top + sr.height / 2, pr.top, pr.bottom) - pr.top) / S.scale;
+    let w = P.w * .32, h = w * im.height / im.width; if (h > P.h * .15) { h = P.h * .15; w = h * im.width / im.height; }
+    const it = {t: 'img', c: '#111111', lw: 1, src, w: round1(w), h: round1(h), x: round1(cl(px - w / 2, 2, Math.max(2, P.w - w - 2))), y: round1(cl(py - h / 2, 2, Math.max(2, P.h - h - 2)))};
+    const a = (S.ann[i] ||= []); a.push(it); commit([{type: 'add', p: i, item: it, idx: a.length - 1}]);
+    setTool('shape'); S.sel = {i, item: it}; requestDraw(i); updateObjBar(); toast('اسحب التوقيع إلى مكانه، وكبّره من زاويته');
+  }; im.src = src;
+};
 function buildTools() {
   const tr = $('#toolRow'); tr.innerHTML = '';
-  for (const [k, label] of TOOLS) {
-    const b = document.createElement('button'); b.className = 'tb' + ((S.tool === k || (k === 'lens' && LENS.on)) ? ' on' : ''); b.innerHTML = icon(k) + `<span>${label}</span>`;
+  for (const [k, label] of (S.w ? W_TOOLS : TOOLS)) {
+    const b = document.createElement('button'); b.className = 'tb' + ((S.tool === k || (k === 'lens' && LENS.on)) ? ' on' : ''); b.innerHTML = (k === 'sign' ? SIG_ICON : icon(k)) + `<span>${label}</span>`; if (k === 'sign') { b.onclick = openSign; tr.append(b); continue; }
     b.onclick = () => k === 'shape' ? shapeClick() : (k === 'lens') ? ((LENS.on || S.tool === 'lens') ? (lensClose(false), setTool('hand')) : lensStart()) : (S.tool === k && k !== 'hand') ? setTool('hand') : setTool(k); tr.append(b);
   }
   $('#colorBtn .swdot').style.background = S.color; $('#selBtn').classList.toggle('on', S.tool === 'select');
@@ -3715,7 +3881,7 @@ buildTools(); showLibrary();
 
 /* إضافة شريط رجوع لكل نافذة؛ الزر ينفّذ إغلاق/إلغاء النافذة فتعود لصفحة منهجي الأساسية */
 (function(){
-  [['bkDlg','bkClose','حفظ'],['papDlg','papClose','ورقة اختبار'],['expDlg','expClose','تصدير'],['updDlg','updClose','التصدير والاستيراد'],['rlDlg','rlClose','تسجيلاتي'],['rpDlg','rpClose','تسجيل'],['dlg','dlgCancel','']].forEach(([d,c,ti])=>{
+  [['bkDlg','bkClose','حفظ'],['papDlg','papClose','ورقة اختبار'],['expDlg','expClose','تصدير'],['updDlg','updClose','التصدير والاستيراد'],['partDlg','partClose','المكتبة على أجزاء'],['rlDlg','rlClose','تسجيلاتي'],['rpDlg','rpClose','تسجيل'],['dlg','dlgCancel','']].forEach(([d,c,ti])=>{
     const box=document.querySelector('#'+d+' .box'); if(!box||box.querySelector('.rbar')) return;
     const bar=document.createElement('div'); bar.className='rbar';
     const b=document.createElement('button'); b.type='button'; b.innerHTML='<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>رجوع';
