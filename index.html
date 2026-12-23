@@ -279,7 +279,7 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #sigDlg .box{background:#fff;border-radius:18px;padding:16px;width:min(420px,100%);max-height:94vh;overflow:auto}#sigDlg h3{margin:0 0 6px;font-size:18px}#sigDlg p{margin:0 0 8px;color:var(--mut);font-size:13.5px}
 #sigPad{width:100%;aspect-ratio:32/15;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff;margin-bottom:10px}#sigDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
 @media (orientation:portrait){#objBar.compact{padding:16px 6px 6px!important;max-width:96vw!important;max-height:none!important;overflow:hidden!important}#objBar.compact>.rsz,#objBar.compact>.rsc,#objBar.compact>.rtr,#objBar.compact>.rmv{display:none!important}
-#objBar.compact::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#9aa6b2}#objBar.compact .orow{flex-wrap:nowrap}#objBar.compact .grp span{min-width:56px;font-size:15px}}
+#objBar.compact::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#9aa6b2}#objBar.compact .orow{flex-wrap:wrap}#objBar.compact .hint{display:none}#objBar.compact .grp span{min-width:56px;font-size:15px}}
 @media (orientation:portrait){#txtBar.compact{width:min(350px,96vw)!important;height:auto!important;max-height:none!important;overflow:hidden!important;padding:16px 6px 6px!important;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:stretch}#txtBar.compact.hidden{display:none}
 #txtBar.compact>.rsz,#txtBar.compact>.rsc,#txtBar.compact>.rtr,#txtBar.compact>.rmv,#txtBar.compact>.sep{display:none!important}
 #txtBar.compact>.ib,#txtBar.compact>b{grid-column:auto!important;grid-row:auto!important;order:0!important}
@@ -441,7 +441,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=14</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=15</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -3091,25 +3091,27 @@ const inkScale = k => { const sel = S.inkSel; if (!sel) return; const its = live
 const inkWidth = k => { const sel = S.inkSel; if (!sel) return; inkApply(liveInk(sel).map(it => [it, {w: Math.max(.05, Math.min(60, +(it.w * k).toFixed(3)))}]), 'wd'); };
 const inkColor = c => { const sel = S.inkSel; if (!sel || !isSh()) return; inkApply(liveInk(sel).map(it => [it, {c}]), 'cl'); };
 function buildInkBar() {
-  const bar = $('#objBar'); bar.innerHTML = ''; bar._item = null; bar._ink = S.inkSel; bar.classList.remove('compact'); applyBarSz();
+  const bar = $('#objBar'); bar.innerHTML = ''; bar._item = null; bar._ink = S.inkSel;
   const mk = (txt, cls, fn, hold) => { const b = document.createElement('button'); b.className = 'ib ' + (cls || ''); b.textContent = txt; if (hold) holdBtn(b, fn); else b.onclick = fn; return b; };
   const row = () => { const d = document.createElement('div'); d.className = 'orow'; bar.append(d); return d; };
   const grp = (r, label, down, up) => { const g = document.createElement('div'); g.className = 'grp'; const sp = document.createElement('span'); sp.textContent = label; g.append(mk('−', '', down, true), sp, mk('+', '', up, true)); r.append(g); };
   const r1 = row();
   [['◀', -1, 0], ['▶', 1, 0], ['▲', 0, -1], ['▼', 0, 1]].forEach(([l, dx, dy]) => r1.append(mk(l, '', n => inkMove(dx, dy, 1 + Math.floor(n / 6)), true)));
-  r1.append(mk('⧉ نسخ', 'w', () => {
+  const r2 = row();
+  r2.append(mk('⧉ نسخ', 'w', () => {
     const sel = S.inkSel; if (!sel) return; const a = S.ann[sel.i], ops = [], cl = [];
     liveInk(sel).forEach(it => { const c = JSON.parse(JSON.stringify(it)); c.p = c.p.map(q => [round1(q[0] + 14), round1(q[1] + 14)]); a.push(c); cl.push(c); ops.push({type: 'add', p: sel.i, item: c, idx: a.length - 1}); });
     commit(ops); setInkSel(sel.i, cl);
   }));
-  r1.append(mk('🗑 حذف', 'w del', () => {
+  r2.append(mk('🗑 حذف', 'w del', () => {
     const sel = S.inkSel; if (!sel) return; const a = S.ann[sel.i] || [], ops = [];
     liveInk(sel).map(it => [it, a.indexOf(it)]).sort((x, y) => y[1] - x[1]).forEach(([it, k]) => { a.splice(k, 1); ops.push({type: 'del', p: sel.i, item: it, idx: k}); });
     S.inkSel = null; commit(ops); requestDraw(sel.i);
   }));
-  r1.append(mk(S.inkRatio ? '🔒 النسبة ثابتة' : '🔓 النسبة حرّة', 'w', function () { S.inkRatio = !S.inkRatio; this.textContent = S.inkRatio ? '🔒 النسبة ثابتة' : '🔓 النسبة حرّة'; }));
-  const r2 = row(); grp(r2, 'تكبير / تصغير', n => inkScale(1 / (1.03 + Math.min(n, 30) * .003)), n => inkScale(1.03 + Math.min(n, 30) * .003)); grp(r2, 'سماكة الخط', () => inkWidth(1 / 1.12), () => inkWidth(1.12));
-  const h = document.createElement('div'); h.className = 'orow'; h.innerHTML = '<span style="font-size:12px;color:#55607a">اسحب الكتابة لتحريكها. واسحب أي مربع أخضر على الزوايا أو الأضلاع لتمطيطها: عرضًا أو طولًا أو للجهتين</span>'; bar.append(h);
+  r1.append(mk(S.inkRatio ? '🔒' : '🔓', '', function () { S.inkRatio = !S.inkRatio; this.textContent = S.inkRatio ? '🔒' : '🔓'; toast(S.inkRatio ? 'النسبة ثابتة' : 'النسبة حرّة'); }));
+  grp(r1, 'السماكة', () => inkWidth(1 / 1.12), () => inkWidth(1.12));
+  grp(r2, 'الحجم', n => inkScale(1 / (1.03 + Math.min(n, 30) * .003)), n => inkScale(1.03 + Math.min(n, 30) * .003)); r2.prepend(r2.lastChild);
+  const h = document.createElement('div'); h.className = 'orow hint'; h.innerHTML = '<span style="font-size:12px;color:#55607a">اسحب الكتابة لتحريكها. واسحب أي مربع أخضر على الزوايا أو الأضلاع لتمطيطها: عرضًا أو طولًا أو للجهتين</span>'; bar.append(h);
 }
 
 /* ----- الأشكال: جدول، خط، تظليل، دوائر الاختبار ----- */
@@ -3236,20 +3238,25 @@ function buildObjBar(it) {
     const sel = S.sel; if (!sel) return; const a = S.ann[sel.i] || [], k = a.indexOf(sel.item); if (k < 0) return;
     a.splice(k, 1); S.sel = null; commit([{type: 'del', p: sel.i, item: sel.item, idx: k}]); requestDraw(sel.i);
   });
-  bar.classList.toggle('compact', it.t === 'img'); applyBarSz();
-  if (it.t === 'img') {                 /* التوقيع والصورة: سطران بحجم واحد، ويُكبَّر دون تشويه */
+  if (it.t !== 'tbl') {                 /* لوحة واحدة من سطرين للتوقيع والصورة وكل الأشكال */
+    const small = () => [mk('⧉', '', () => copyBtn().onclick()), mk('🗑', 'del', () => delBtn().onclick())];
+    const pm = (r, label, fn) => { const g = document.createElement('div'); g.className = 'grp'; const sp = document.createElement('span'); sp.textContent = label; g.append(mk('−', '', () => fn(-1), true), sp, mk('+', '', () => fn(1), true)); r.append(g); };
+    const cl = (v, lo, hi) => +Math.max(lo, Math.min(hi, v)).toFixed(2);
+    const size = d => { const c = S.sel && S.sel.item; if (!c) return; const k = d > 0 ? 1.08 : 1 / 1.08;
+      if (c.t === 'line') return modSel({len: cl(c.len * k, 10, 600)});
+      if (c.t === 'nafes') return modSel({d: cl(c.d * k, 8, 120)});
+      const w = cl(c.w * k, 10, 1200); modSel({w, h: +(c.h * w / c.w).toFixed(2)}); };
     const r1 = row(); [['◀', -1, 0], ['▶', 1, 0], ['▲', 0, -1], ['▼', 0, 1]].forEach(([l, dx, dy]) => r1.append(mk(l, '', n => arrowAct(dx, dy, n), true)));
-    const size = k => () => { const c = S.sel && S.sel.item; if (!c) return; const w = Math.max(20, Math.min(1200, c.w * k)); modSel({w: +w.toFixed(2), h: +(c.h * w / c.w).toFixed(2)}); };
-    const g = document.createElement('div'); g.className = 'grp'; const sp = document.createElement('span'); sp.textContent = 'الحجم';
-    const minus = mk('−', '', null), plus = mk('+', '', null); minus.onclick = null; plus.onclick = null; holdBtn(minus, size(1 / 1.08)); holdBtn(plus, size(1.08)); g.append(minus, sp, plus);
-    const r2 = row(); r2.append(g, copyBtn(), delBtn()); return;
+    if (it.t === 'line') r1.append(mk(it.v ? '↔' : '↕', '', () => { modSel({v: !it.v}); buildObjBar(it); }));
+    if (it.t === 'shade') pm(r1, 'الشفافية', d => { const c = S.sel && S.sel.item; if (c) modSel({a: cl(c.a + d * .05, .05, 1)}); });
+    else if (it.t !== 'img') pm(r1, 'السماكة', d => { const c = S.sel && S.sel.item; if (c) modSel({lw: cl((c.lw || 1) + d * .25, .25, 12)}); });
+    const r2 = row(); pm(r2, 'الحجم', size); const cb = copyBtn(), db = delBtn(); r2.append(cb, db); return;
   }
-  if (it.t === 'circ' || it.t === 'sq') { const rc = row(); rc.append(copyBtn()); const db = delBtn(); db.style.display = 'none'; rc.append(db); const rl = row(); lwChips(rl); return; }      // الدائرة والمربع: نسخ وسماكة الخط فقط
   const r1 = row();
   [['◀', -1, 0], ['▶', 1, 0], ['▲', 0, -1], ['▼', 0, 1]].forEach(([l, dx, dy]) => r1.append(mk(l, '', n => arrowAct(dx, dy, n), true)));
   if (it.t === 'line') r1.append(mk(it.v ? '↔ أفقي' : '↕ عمودي', 'w', () => { modSel({v: !it.v}); buildObjBar(it); }));
-  r1.append(mk('⧉ نسخ', 'w', () => { const sel = S.sel; if (!sel) return; const c = JSON.parse(JSON.stringify(sel.item)); if (c.t === 'tbl') delete c.id; c.x += 12; c.y += 12; const a = S.ann[sel.i]; a.push(c); commit([{type: 'add', p: sel.i, item: c, idx: a.length - 1}]); S.sel = {i: sel.i, item: c}; requestDraw(sel.i); }));
-  r1.append(mk('🗑 حذف', 'w del', () => {
+  r1.append(mk('⧉', '', () => { const sel = S.sel; if (!sel) return; const c = JSON.parse(JSON.stringify(sel.item)); if (c.t === 'tbl') delete c.id; c.x += 12; c.y += 12; const a = S.ann[sel.i]; a.push(c); commit([{type: 'add', p: sel.i, item: c, idx: a.length - 1}]); S.sel = {i: sel.i, item: c}; requestDraw(sel.i); }));
+  r1.append(mk('🗑', 'del', () => {
     const sel = S.sel; if (!sel) return; const a = S.ann[sel.i] || [], k = a.indexOf(sel.item); if (k < 0) return; const ops = [];
     if (sel.item.t === 'tbl') a.forEach(o => { if (o.t === 'text' && o.pin && o.pin.id === sel.item.id) { const prev = snapAll(o), e = effText(o); o.x = round1(e.x); o.y = round1(e.y); o.fs = round1(e.fs); o.pin = undefined; ops.push({type: 'mod', p: sel.i, item: o, prev, next: snapAll(o)}); } });
     a.splice(a.indexOf(sel.item), 1); S.sel = null; ops.push({type: 'del', p: sel.i, item: sel.item, idx: k}); commit(ops); requestDraw(sel.i);
@@ -3391,7 +3398,7 @@ function addGrip(bar) {
   bar.addEventListener('scroll', pin, {passive: true}); new ResizeObserver(pin).observe(bar); new MutationObserver(pin).observe(bar, {childList: true}); pin(); new ResizeObserver(() => markOvf(bar)).observe(bar); new MutationObserver(() => markOvf(bar)).observe(bar, {childList: true, subtree: true});
   new MutationObserver(() => { if (all.some(g => g.parentNode !== bar)) all.forEach(g => bar.append(g)); }).observe(bar, {childList: true});
 }
-addGrip($('#txtBar')); addGrip($('#objBar')); $('#txtBar').classList.add('compact'); applyBarSz();
+addGrip($('#txtBar')); addGrip($('#objBar')); $('#txtBar').classList.add('compact'); $('#objBar').classList.add('compact'); applyBarSz();
 function nudge(dx, dy, px) {
   const sel = S.sel; if (!sel) return; const it = sel.item, u = px / S.scale, prev = snapPos(it), p0 = posOf(it);
   setPos(it, round1(p0.x + dx * u), round1(p0.y + dy * u)); const next = snapPos(it);
