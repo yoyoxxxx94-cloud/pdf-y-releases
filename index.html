@@ -374,6 +374,7 @@ body.focus #focusBtn{display:block}
   #wheel{margin-left:-64px}
 }
 /* ===== المكتبة المضغوطة ===== */
+@media (orientation:portrait){#lib #libTools #updOpen.upd{background:#c62828;border-color:#c62828;color:#fff}#lib #libTools #updBadge.dup{display:none}}
 #lib #libTools{grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
 #lib #libTools .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;min-width:0;padding:2px 1px;font-size:10.5px;line-height:1.15;border-radius:10px}
 #lib #libTools .btn .em{font-size:16px;line-height:1}
@@ -1453,6 +1454,27 @@ function makeScanner(camera) {
   }, 0);
 }
 /* ===== تطبيق أندرويد: الملفات القادمة، زر الرجوع، التحديث ===== */
+/* ===== زر الرجوع: يغلق النافذة المفتوحة أو يعود للمكتبة ===== */
+window.__back = () => {
+  const shown = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
+  if (window.__scan && window.__scan.back()) return true;
+  const ub = document.getElementById('ub-dlg'); if (ub && !ub.hidden) { ub.hidden = true; return true; }
+  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['expDlg'], ['menu']]) {
+    if (!shown(dlg)) continue;
+    const c = btn ? document.getElementById(btn) : document.querySelector('#' + dlg + ' [id$="Close"], #' + dlg + ' [id$="Cancel"]');
+    if (c) c.click(); else document.getElementById(dlg).classList.add('hidden');
+    return true;
+  }
+  if (shown('viewer')) { $('#backBtn').click(); return true; }
+  return false;
+};
+if (!window.Android) {                          /* في المتصفح: زر رجوع الجوال يعمل مثل «رجوع» داخل التطبيق */
+  const open = () => ['viewer', 'scan', 'dlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
+  const guard = () => { if (open() && !(history.state && history.state.pdfy)) history.pushState({pdfy: 1}, ''); };
+  addEventListener('click', () => setTimeout(guard, 500), true);
+  addEventListener('popstate', () => { if (window.__back()) setTimeout(guard, 500); });
+}
+
 /* ===== نسخة الويب (آيفون وكمبيوتر): التصوير بكاميرا المتصفح ===== */
 if (!window.Android) {
   const sc = document.createElement('button'); sc.className = 'btn ghost'; sc.id = 'scanBtn'; sc.innerHTML = '<span class="em">📷</span>تصوير وثيقة';
@@ -1460,7 +1482,7 @@ if (!window.Android) {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment');
     i.onchange = () => { if (i.files[0]) scanner.load(i.files[0]); }; i.click();
   });
-  sc.onclick = () => scanner.choose(); $('#libTools').prepend(sc);
+  window.__scan = scanner; sc.onclick = () => scanner.choose(); $('#libTools').prepend(sc);
 }
 if (window.Android && Android.takeIncoming) {
   let chain = Promise.resolve();
@@ -1495,20 +1517,6 @@ if (window.Android && Android.takeIncoming) {
   window.__incoming = () => { chain = chain.then(receive).catch(e => console.error(e)); };
   setTimeout(window.__incoming, 600);
 
-  window.__back = () => {
-    const shown = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
-    if (window.__scan && window.__scan.back()) return true;
-    const ub = document.getElementById('ub-dlg'); if (ub && !ub.hidden) { ub.hidden = true; return true; }
-    for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['expDlg'], ['menu']]) {
-      if (!shown(dlg)) continue;
-      const c = btn ? document.getElementById(btn) : document.querySelector('#' + dlg + ' [id$="Close"], #' + dlg + ' [id$="Cancel"]');
-      if (c) c.click(); else document.getElementById(dlg).classList.add('hidden');
-      return true;
-    }
-    if (shown('viewer')) { $('#backBtn').click(); return true; }
-    return false;
-  };
-
   if (Android.rotate) {
     $('#rotBtn').style.display = '';
     $('#rotBtn').onclick = () => Android.rotate(innerWidth > innerHeight ? 'port' : 'land');
@@ -1524,7 +1532,13 @@ if (window.Android && Android.takeIncoming) {
   const REL = 'https://raw.githubusercontent.com/yoyoxxxx94-cloud/pdf-y-releases/main/', mine = +Android.appVersion() || 0;
   const badge = document.createElement('button'); badge.id = 'updBadge'; badge.className = 'btn ghost'; $('#libTools').append(badge);
   let url = null, busy = false;
-  const paint = (color, text) => { badge.style.cssText = 'color:#fff;border-color:' + color + ';background:' + color; badge.textContent = text; };
+  const up = $('#updOpen'), upHtml = up.innerHTML;
+  const paint = (color, text) => {
+    badge.style.cssText = 'color:#fff;border-color:' + color + ';background:' + color; badge.textContent = text;
+    const red = color === '#c62828';        /* تحديث متوفر: زر «التحديثات والتصدير» نفسه يصير أحمر ويحدّث */
+    up.classList.toggle('upd', red); badge.classList.toggle('dup', red);
+    up.innerHTML = red ? '<span class="em">⬇</span>' + (text === '⬇ تحديث' ? 'اضغط للتحديث' : text.replace('⬇ ', '')) : upHtml;
+  };
   const check = async manual => {
     if (busy) return; url = null; paint('#6b7280', 'جارٍ الفحص…');
     try {
@@ -1544,7 +1558,7 @@ if (window.Android && Android.takeIncoming) {
     paint('#c62828', '⬇ تحديث');
   };
   $('#updChk').onclick = () => { $('#updDlg').classList.add('hidden'); check(true); };
-  $('#updVer').textContent = ''; $('#updOpen').onclick = () => { openUpd(); $('#updVer').textContent = 'الإصدار الحالي: ' + mine; };
+  $('#updVer').textContent = ''; up.onclick = () => { if (up.classList.contains('upd') && innerHeight > innerWidth) return badge.onclick(); openUpd(); $('#updVer').textContent = 'الإصدار الحالي: ' + mine; };
   check(false);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
 }
