@@ -183,8 +183,9 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 .swdot{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #cbd5e1}
 #sizeNum{font-size:20px;line-height:22px;min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
 .pop{position:absolute;left:50%;transform:translate(calc(-50% + var(--ox,0px)),var(--oy,0px));background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:12px;z-index:40;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;max-width:94vw}
-#colorPop button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#374151;padding:4px;border-radius:12px}
-#colorPop button i{display:block;width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+#colorPop{width:min(350px,calc(100vw - 8px));flex-wrap:nowrap;gap:2px;padding:8px 6px}
+#colorPop button{flex:0 1 54px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:#374151;padding:3px 0;border-radius:12px}
+#colorPop button i{display:block;width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 #colorPop button.on i{box-shadow:0 0 0 3px var(--ink)}
 #sizePop{width:min(340px,94vw)}
 #sizePop .ib{font-size:26px;background:#f1f5f9}
@@ -441,7 +442,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=15</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=16</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
