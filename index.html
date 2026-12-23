@@ -374,7 +374,6 @@ body.focus #focusBtn{display:block}
   #wheel{margin-left:-64px}
 }
 /* ===== المكتبة المضغوطة ===== */
-@media (orientation:portrait){#lib #libTools #updOpen.upd{background:#c62828;border-color:#c62828;color:#fff}#lib #libTools #updBadge.dup{display:none}}
 #lib #libTools{grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
 #lib #libTools .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;min-width:0;padding:2px 1px;font-size:10.5px;line-height:1.15;border-radius:10px}
 #lib #libTools .btn .em{font-size:16px;line-height:1}
@@ -436,9 +435,9 @@ body.focus #focusBtn{display:block}
     <button class="btn ghost" id="recLibBtn"><span class="em">🎬</span>تسجيلاتي</button>
     <button class="btn ghost" id="imgBtn"><span class="em">🖼</span>إضافة صورة</button>
     <button class="btn ghost" id="exBtn"><span class="em">📝</span>ورقة اختبار</button>
-    <button class="btn ghost" id="bkOpen"><span class="em">💾</span>حفظ واسترداد</button>
-    <button class="btn ghost" id="updOpen"><span class="em">🔄</span>التحديثات والتصدير</button>
-    <button class="btn ghost" id="bkRestore"><span class="em">↩</span>استيراد</button>
+    <button class="btn ghost" id="bkOpen" style="display:none"><span class="em">💾</span>حفظ واسترداد</button>
+    <button class="btn ghost" id="updOpen"><span class="em">📦</span>التصدير والاستيراد</button>
+    <button class="btn ghost" id="bkRestore" style="display:none"><span class="em">↩</span>استيراد</button>
   </div>
   <div id="grid"></div>
   <input type="file" id="restoreFile" accept="*/*" hidden>
@@ -526,14 +525,10 @@ body.focus #focusBtn{display:block}
   <div class="btns"><button class="btn" id="papClose">تم</button></div>
 </div></div>
 <div id="updDlg" class="hidden"><div class="box">
-  <h3>🔄 التحديثات والتصدير</h3>
-  <p id="updVer"></p>
-  <div class="btns"><button class="btn" id="updChk">تحقق من وجود تحديث</button></div>
-  <div id="updMsg"></div>
-  <p><b>كيف أحدّث البرنامج؟</b><br>١) اضغط «تصدير ملاحظاتي» وأرسلها إلى تيليجرام.<br>٢) افتح الملف أو الرابط الجديد للبرنامج.<br>٣) من المكتبة اضغط «استرجاع» واختر الملف. ترجع ملاحظاتك كما كانت.<br>إن كان البرنامج مفتوحًا من رابط، يكفي «تحقق من وجود تحديث» ثم «حدّث الآن».</p>
-  <hr style="border:0;border-top:1px solid #e3e8f0;margin:12px 0">
-  <p><b>التصدير:</b> «ملاحظاتي» ملف صغير فيه كتابتك على الكتب والدفاتر وأوراق الأسئلة (لا يتضمن ملفات الـPDF نفسها ولا التسجيلات). «التصدير الكامل» يضمّ كل شيء بما فيه الكتب والتسجيلات، وقد يكون كبيرًا.</p>
-  <div class="btns"><button class="btn" id="updNotes">تصدير ملاحظاتي</button><button class="btn ghost" id="updFull">تصدير كامل (الكتب والتسجيلات)</button><button class="btn ghost" id="updRestore">↩ استرجاع من ملف</button><button class="btn ghost" id="updClose">إغلاق</button></div>
+  <h3>📦 التصدير والاستيراد</h3>
+  <p id="updVer" hidden></p><button id="updChk" hidden></button><div id="updMsg"></div>
+  <div class="btns"><button class="btn" id="updFull">⬆ تصدير الكل</button><button class="btn" id="updRestore">⬇ استيراد</button><button class="btn ghost" id="updClose">إغلاق</button></div>
+  <input type="file" id="allFile" hidden>
 </div></div>
 <div id="expDlg" class="hidden"><div class="box">
   <h3>إرسال صفحات كملف PDF</h3>
@@ -699,9 +694,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
       (sc.indexes || []).forEach(function (ix) { try { st.createIndex(ix.name, ix.keyPath, {unique: ix.unique, multiEntry: ix.multiEntry}); } catch (e) {} });
     });
   }
-  async function restoreAll(d, opt) {
+  async function restoreAll(d, opt) {   /* opt.merge: إضافة دون حذف */
     var rm = [], i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (opt && opt.lsPrefix && k.indexOf(opt.lsPrefix) !== 0) continue; if (k.indexOf('ub-') !== 0 && k.indexOf('tb_') !== 0) rm.push(k); }
-    rm.forEach(function (x) { localStorage.removeItem(x); });
+    if (!(opt && opt.merge)) rm.forEach(function (x) { localStorage.removeItem(x); });
     Object.keys(d.ls || {}).forEach(function (x) { localStorage.setItem(x, d.ls[x]); });
     var names = Object.keys(d.idb || {});
     for (var n = 0; n < names.length; n++) {
@@ -712,7 +707,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
       for (var sn in info.stores) {
         var rec = info.stores[sn].records, sc = info.stores[sn].schema;
         await new Promise(function (res, rej) {
-          var tx = db.transaction(sn, 'readwrite'), st = tx.objectStore(sn); st.clear();
+          var tx = db.transaction(sn, 'readwrite'), st = tx.objectStore(sn); if (!(opt && opt.merge)) st.clear();
           rec.forEach(function (r) { var key = dec(r[0]), val = dec(r[1]); if (sc.keyPath !== null && sc.keyPath !== undefined) st.put(val); else st.put(val, key); });
           tx.oncomplete = res; tx.onerror = tx.onabort = function () { rej(tx.error); };
         });
@@ -953,7 +948,7 @@ async function showLibrary() {
   let hasNotes = false; for (const m of books) { const a = await dbGet('ann', m.id); if (a && Object.keys(a).some(k => a[k].length)) { hasNotes = true; break; } }
   if (hasNotes && Date.now() - lastBackup() > 7 * 864e5) {
     const w = document.createElement('div'); w.className = 'bkWarn'; const lb = lastBackup(), nd = Math.floor((Date.now() - lb) / 864e5); w.innerHTML = '<span>⚠ ' + (lb ? 'آخر نسخة قبل ' + nd + ' يومًا' : 'لم تحفظ نسخة احتياطية') + '</span><button>احفظ نسخة</button>';
-    w.querySelector('button').onclick = openBackup; grid.append(w);
+    w.querySelector('button').onclick = exportAll; grid.append(w);
   }
   for (const b of books) {
     const c = document.createElement('div'); c.className = 'card';
@@ -1023,9 +1018,43 @@ $('#plMinus').onclick = () => { S.book.nl = Math.max(8, (S.book.nl || 22) - 1); 
 $('#plPlus').onclick = () => { S.book.nl = Math.min(40, (S.book.nl || 22) + 1); scheduleMeta(); layout(true); papRender(); };
 function openUpd() { $('#updVer').textContent = 'الإصدار الحالي: ' + APP_VER; $('#updMsg').textContent = ''; $('#updDlg').classList.remove('hidden'); }
 $('#updOpen').onclick = openUpd; $('#updClose').onclick = () => $('#updDlg').classList.add('hidden');
-$('#updNotes').onclick = () => { $('#updDlg').classList.add('hidden'); openBackup(); };
-$('#updFull').onclick = () => { $('#updDlg').classList.add('hidden'); try { UB.open(); } catch (e) { toast('التصدير الكامل غير متاح'); } };
-$('#updRestore').onclick = () => { $('#updDlg').classList.add('hidden'); $('#bkRestore').click(); };
+$('#updFull').onclick = () => { $('#updDlg').classList.add('hidden'); exportAll(); };
+$('#updRestore').onclick = () => { $('#updDlg').classList.add('hidden'); $('#allFile').click(); };
+$('#allFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importAll(f); };
+/* تصدير واحد يضم كل شيء: ملفات PDF والصور والدفاتر والكتابة والتسجيلات والإعدادات */
+let busyAll = false;
+async function exportAll() {
+  if (busyAll) return; busyAll = true;
+  try {
+    if (S.book) await saveNow();
+    toast('جارٍ تجهيز كل الملفات…', 0);
+    const d = await UB._dump(), t = new Date().toISOString().slice(0, 10), title = 'PDF-Y كامل ' + t;
+    const text = 'UBK1\n' + JSON.stringify({app: 'pdf-teacher', appName: 'بي دي اف', title, created: Date.now(), ls: d.ls, idb: d.idb});
+    const nm = title + (window.Android ? '.pdfy' : '.txt'), file = new File([text], nm, {type: window.Android ? 'application/octet-stream' : 'text/plain'});
+    toast(`النسخة جاهزة (${(file.size / 1048576).toFixed(1)} ميغابايت)`);
+    const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+    if (!navigator.share || !navigator.canShare || !navigator.canShare({files: [file]})) download();
+    else try { await navigator.share({files: [file], title: nm}); }
+    catch (e) {
+      if (e.name === 'AbortError') throw e;
+      if (e.name === 'NotAllowedError' && await ask({title: 'الملف جاهز', msg: nm, ok: 'إرسال'})) { try { await navigator.share({files: [file], title: nm}); } catch (x) { if (x.name === 'AbortError') throw x; download(); } }
+      else download();                          /* تعذّرت المشاركة (ملف كبير مثلًا): يُحفظ في التنزيلات */
+    }
+    markBackup();
+  } catch (e) { if (!e || e.name !== 'AbortError') { console.error(e); toast('تعذّر التصدير'); } }
+  busyAll = false;
+}
+/* الاستيراد يضيف ما في النسخة إلى الموجود، ولا يحذف شيئًا */
+async function importAll(file) {
+  if (await file.slice(0, 5).text() !== 'UBK1\n') return restoreBackup(file);   /* النسخ القديمة */
+  try {
+    toast('جارٍ الاستيراد…', 0);
+    const d = JSON.parse((await file.text()).slice(5));
+    if (d.app !== 'pdf-teacher') { toast('هذا الملف يخصّ تطبيقًا آخر'); return; }
+    await UB._restore(d, {merge: true});
+    toast('تم الاستيراد ✓'); setTimeout(() => location.reload(), 900);
+  } catch (e) { console.error(e); toast('تعذّر استيراد الملف'); }
+}
 $('#updChk').onclick = async () => {
   const m = $('#updMsg'); m.textContent = 'جارٍ التحقق…';
   if (!/^https?:/.test(location.protocol)) { m.textContent = 'التحقق التلقائي يعمل عندما يُفتح البرنامج من رابط. افتح النسخة الجديدة من الملف أو الرابط، ثم استرجع ملاحظاتك بالخطوات أعلاه.'; return; }
@@ -1532,13 +1561,7 @@ if (window.Android && Android.takeIncoming) {
   const REL = 'https://raw.githubusercontent.com/yoyoxxxx94-cloud/pdf-y-releases/main/', mine = +Android.appVersion() || 0;
   const badge = document.createElement('button'); badge.id = 'updBadge'; badge.className = 'btn ghost'; $('#libTools').append(badge);
   let url = null, busy = false;
-  const up = $('#updOpen'), upHtml = up.innerHTML;
-  const paint = (color, text) => {
-    badge.style.cssText = 'color:#fff;border-color:' + color + ';background:' + color; badge.textContent = text;
-    const red = color === '#c62828';        /* تحديث متوفر: زر «التحديثات والتصدير» نفسه يصير أحمر ويحدّث */
-    up.classList.toggle('upd', red); badge.classList.toggle('dup', red);
-    up.innerHTML = red ? '<span class="em">⬇</span>' + (text === '⬇ تحديث' ? 'اضغط للتحديث' : text.replace('⬇ ', '')) : upHtml;
-  };
+  const paint = (color, text) => { badge.style.cssText = 'color:#fff;border-color:' + color + ';background:' + color; badge.textContent = text; };
   const check = async manual => {
     if (busy) return; url = null; paint('#6b7280', 'جارٍ الفحص…');
     try {
@@ -1558,8 +1581,7 @@ if (window.Android && Android.takeIncoming) {
     paint('#c62828', '⬇ تحديث');
   };
   $('#updChk').onclick = () => { $('#updDlg').classList.add('hidden'); check(true); };
-  $('#updVer').textContent = ''; up.onclick = () => { if (up.classList.contains('upd') && innerHeight > innerWidth) return badge.onclick(); openUpd(); $('#updVer').textContent = 'الإصدار الحالي: ' + mine; };
-  check(false);
+    check(false);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
 }
 
@@ -1808,9 +1830,7 @@ function buildMenu() {
     ...(S.book?.kind === 'exam' ? [[icon('fit'), S.book.frame === false ? 'إظهار إطار الحواف' : 'إخفاء إطار الحواف', () => { S.book.frame = S.book.frame === false; scheduleMeta(); layout(true); buildMenu(); }, false, true]] : []),
     [icon('share'), 'إرسال صفحات كملف PDF', shareWhole, false, false],
     [icon('plus'), 'تسجيلاتي المحفوظة', () => showRecList(), false, false],
-    [icon('save'), 'حفظ', () => openBackup(), false, false],
-    [icon('share'), 'استيراد', () => $('#restoreFile').click(), false, false],
-    [icon('share'), 'التحديثات والتصدير', () => openUpd(), false, false],
+    [icon('share'), 'التصدير والاستيراد', () => openUpd(), false, false],
     [icon('trash'), 'مسح كل ملاحظات هذه الصفحة', clearPage, false, false],
   ];
   m.innerHTML = '';
@@ -3613,7 +3633,7 @@ buildTools(); showLibrary();
 
 /* إضافة شريط رجوع لكل نافذة؛ الزر ينفّذ إغلاق/إلغاء النافذة فتعود لصفحة منهجي الأساسية */
 (function(){
-  [['bkDlg','bkClose','حفظ'],['papDlg','papClose','ورقة اختبار'],['expDlg','expClose','تصدير'],['updDlg','updClose','التحديثات والتصدير'],['rlDlg','rlClose','تسجيلاتي'],['rpDlg','rpClose','تسجيل'],['dlg','dlgCancel','']].forEach(([d,c,ti])=>{
+  [['bkDlg','bkClose','حفظ'],['papDlg','papClose','ورقة اختبار'],['expDlg','expClose','تصدير'],['updDlg','updClose','التصدير والاستيراد'],['rlDlg','rlClose','تسجيلاتي'],['rpDlg','rpClose','تسجيل'],['dlg','dlgCancel','']].forEach(([d,c,ti])=>{
     const box=document.querySelector('#'+d+' .box'); if(!box||box.querySelector('.rbar')) return;
     const bar=document.createElement('div'); bar.className='rbar';
     const b=document.createElement('button'); b.type='button'; b.innerHTML='<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>رجوع';
