@@ -225,6 +225,9 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #expDlg .chips button{padding:8px 12px;border-radius:10px;background:#f1f5f9;font-size:13px;font-weight:700}
 #expMsg{min-height:22px;margin-bottom:10px;color:var(--ink);font-size:14px}
 #expDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
+#expParts:empty{display:none}#expParts{margin-bottom:10px}#partRow{width:100%;background:#f1f5f9;border-radius:14px;padding:10px}#partRow label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+#partRow .nums,#partRow .go{display:flex;gap:6px;margin-bottom:6px}#partRow .go{margin:0}#partRow .nums button{flex:1;height:36px;border-radius:10px;background:#fff;font-weight:700}#partRow .nums button.on{background:#0f766e;color:#fff}
+#partRow #partMb{flex:1;min-width:0;width:auto;margin:0;text-align:center}#partList{width:100%}
 #bkDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:55;padding:20px}
 #bkDlg .box{background:#fff;border-radius:18px;padding:20px;width:min(400px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #bkDlg h3{margin:0 0 8px;font-size:18px}#bkDlg p{margin:0 0 12px;color:var(--mut);line-height:1.7;font-size:14px}
@@ -443,7 +446,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=17</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=18</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -574,6 +577,7 @@ body.focus #focusBtn{display:block}
   <input id="expIn" dir="ltr" inputmode="text" placeholder="5">
   <div class="chips"><button id="expCur">الصفحة الحالية</button><button id="expNotes">الصفحات التي عليها ملاحظاتي</button></div>
   <div id="expMsg"></div>
+  <div id="expParts" class="btns"></div>
   <div id="expNameBox" class="hidden"><label id="expNameL" for="expName">اسم الملف (يمكنك تعديله قبل المشاركة)</label><input id="expName"></div>
   <div class="btns"><button class="btn hidden" id="expMk">إنشاء الملف وإرساله</button><button class="btn sec hidden" id="expSv">حفظ على الجهاز</button><button class="btn" id="expGo">تجهيز الملف</button><button class="btn hidden" id="expShare">مشاركة</button><button class="btn hidden" id="expSave">حفظ على الجهاز</button><button class="btn ghost" id="expClose">إغلاق</button></div>
 </div></div>
@@ -3522,11 +3526,68 @@ async function startPrebuild(list) {
     try { blob = await buildVectorPdf(list, msg); }
     catch (e) { console.error(e); const imgs = []; for (let k = 0; k < list.length; k++) { if (exp.job !== job) return; msg.textContent = `جارٍ تجهيز الصفحة ${list[k]} (${k + 1} من ${list.length})…`; imgs.push(await rasterPage(list[k])); await new Promise(r => setTimeout(r)); } blob = await buildPdf(imgs); }
     if (exp.job !== job) return;
+    if (tooBig(blob)) { bigUI(list, blob); return; }
     exp.blob = blob; msg.textContent = `الملف جاهز: ${list.length} صفحة (${(blob.size / 1048576).toFixed(1)} ميغابايت). عدّل الاسم إن أردت ثم اضغط إرسال.`;
-    mk.textContent = 'إرسال الملف'; mk.disabled = sv.disabled = false;
+    mk.textContent = 'إرسال الملف'; mk.disabled = sv.disabled = false; partsUI(list, blob);
   } catch (e) { console.error(e); if (exp.job === job) { msg.textContent = 'تعذّر تجهيز الملف'; mk.textContent = 'إرسال الملف'; } }
 }
 let sharing = false;
+/* المتصفح يرفض مشاركة ملف أكبر من 50 ميغابايت (Permission denied)، فنقسمه أجزاء أو نحفظه كاملًا */
+const shareMax = () => window.__shareMax || 50 * 1048576;
+const tooBig = b => !window.Android && b.size > shareMax();
+function bigUI(list, blob) {
+  exp.blob = blob; $('#expMk').classList.add('hidden'); $('#expShare').classList.add('hidden'); $('#expGo').classList.add('hidden'); $('#expSave').classList.add('hidden');
+  const sv = $('#expSv'); sv.classList.remove('hidden'); sv.disabled = false;
+  $('#expMsg').textContent = `الملف كبير (${(blob.size / 1048576).toFixed(0)} ميغابايت) والمتصفح لا يشارك أكثر من 50. قسّمه، أو احفظه ملفًا واحدًا ثم أرفقه من الواتساب «مستند».`;
+  partsUI(list, blob);
+}
+/* التقسيم بحدّ يختاره المستخدم: كل جزء لا يتجاوز العدد المكتوب بالميغابايت */
+function partsUI(list, blob) {
+  const box = $('#expParts'); box.innerHTML = '';
+  if (list.length < 2) return;
+  const row = document.createElement('div'); row.id = 'partRow';
+  row.innerHTML = '<label>أقصى حجم للجزء (ميغابايت)</label><div class="nums"></div><div class="go"><input id="partMb" type="number" inputmode="decimal" min="1"><button class="btn" id="partGo">قسّمه</button></div>';
+  const out = document.createElement('div'); out.className = 'btns'; out.id = 'partList'; box.append(row, out);
+  const inp = row.querySelector('#partMb'), go = row.querySelector('#partGo');
+  inp.value = localStorage.getItem('muallim-partmb') || 20;
+  const nums = row.querySelector('.nums'), mark = () => [...nums.children].forEach(c => c.classList.toggle('on', c.textContent === inp.value));
+  for (const n of [10, 15, 20, 50]) { const c = document.createElement('button'); c.textContent = n; c.onclick = () => { inp.value = n; mark(); }; nums.append(c); }
+  inp.oninput = mark; mark();
+  go.onclick = () => splitSend(list, blob, inp, go, out);
+}
+async function splitSend(list, blob, inp, go, out) {
+  const mb = +inp.value, msg = $('#expMsg');
+  if (!(mb >= 1)) { msg.textContent = 'اكتب رقمًا من 1 فأكثر'; return; }
+  const top = window.__shareMax || mb * 1048576;
+  localStorage.setItem('muallim-partmb', inp.value);
+  go.disabled = true; out.innerHTML = '';
+  const job = exp.job = {}, parts = [], base = expFileName().replace(/\.pdf$/i, '');
+  try {
+    let at = 0, take = Math.max(1, Math.floor(list.length * top * .92 / blob.size));
+    while (at < list.length) {
+      const pages = list.slice(at, at + take), f = await buildVectorPdf(pages, msg);
+      if (exp.job !== job) return;
+      const fit = Math.max(1, Math.floor(pages.length * top * .92 / f.size));
+      if (f.size > top && pages.length > 1) { take = Math.min(pages.length - 1, fit); continue; }
+      parts.push({pages, f}); at += pages.length; take = fit;
+    }
+  } catch (e) { console.error(e); msg.textContent = 'تعذّر التقسيم، استعمل «حفظ على الجهاز».'; go.disabled = false; return; }
+  go.disabled = false; $('#expMk').classList.add('hidden'); $('#expShare').classList.add('hidden');
+  const over = parts.filter(x => x.f.size > top).length;
+  msg.textContent = (parts.length > 1 ? `${parts.length} أجزاء. أرسلها واحدًا واحدًا بالترتيب.` : 'الملف كله أصغر من الحد، جزء واحد.') + (over ? ` تنبيه: ${over} صفحة وحدها أكبر من الحد.` : '');
+  parts.forEach((part, k) => {
+    const btn = document.createElement('button'), nm = parts.length > 1 ? `${base} - ${k + 1} من ${parts.length}.pdf` : `${base}.pdf`;
+    const n = part.f.size / 1048576, size = `${n < 10 ? n.toFixed(1) : Math.round(n)} م.ب`;
+    btn.className = 'btn'; btn.textContent = `${tooBig(part.f) ? 'حفظ' : 'إرسال'} الجزء ${k + 1} (${size})`;
+    btn.onclick = async () => {
+      const file = new File([part.f], nm, {type: 'application/pdf'});
+      if (tooBig(part.f) || !navigator.share) { saveFile(file); msg.textContent = 'حُفظ في التنزيلات: ' + nm; return; }
+      try { await navigator.share({files: [file], title: nm}); btn.textContent = `✓ أُرسل الجزء ${k + 1}`; }
+      catch (e) { if (e.name !== 'AbortError') { saveFile(file); msg.textContent = 'تعذّرت المشاركة، فحُفظ في التنزيلات: ' + nm; } }
+    };
+    out.append(btn);
+  });
+}
 async function shareWhole() {                    /* من القائمة: الملف كله إلى نافذة المشاركة مباشرة، بلا أي سؤال */
   if (sharing || !S.doc) return; sharing = true; finishText();
   const list = Array.from({length: S.doc.numPages}, (_, k) => k + 1), msg = {set textContent(t) { toast(t, 0); }};
@@ -3535,6 +3596,10 @@ async function shareWhole() {                    /* من القائمة: الم�
     try { blob = await buildVectorPdf(list, msg); }
     catch (e) { console.error(e); const imgs = []; for (const n of list) { msg.textContent = `جارٍ تجهيز الصفحة ${n} من ${list.length}…`; imgs.push(await rasterPage(n)); await new Promise(r => setTimeout(r)); } blob = await buildPdf(imgs); }
     const nm = (S.book.name.replace(/[\\/:*?"<>|]/g, '').trim() || 'ملف') + '.pdf';
+    if (tooBig(blob)) {
+      toast('', 1); openExport(); $('#expGo').classList.add('hidden'); exp.name = nm; $('#expName').value = nm.replace(/\.pdf$/i, ''); $('#expNameBox').classList.remove('hidden');
+      bigUI(list, blob); sharing = false; return;
+    }
     toast(`${list.length} صفحة — اختر أين ترسلها`);
     const file = new File([blob], nm, {type: 'application/pdf'});
     const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
@@ -3548,17 +3613,17 @@ async function shareWhole() {                    /* من القائمة: الم�
   sharing = false;
 }
 function openExport() {
-  finishText(); exp.blob = null; $('#expMk').classList.add('hidden'); $('#expSv').classList.add('hidden'); $('#expNameBox').classList.add('hidden'); $('#expMsg').textContent = ''; $('#expShare').classList.add('hidden'); $('#expSave').classList.add('hidden'); $('#expGo').classList.remove('hidden');
+  finishText(); exp.blob = null; $('#expParts').innerHTML = ''; $('#expMk').classList.add('hidden'); $('#expSv').classList.add('hidden'); $('#expNameBox').classList.add('hidden'); $('#expMsg').textContent = ''; $('#expShare').classList.add('hidden'); $('#expSave').classList.add('hidden'); $('#expGo').classList.remove('hidden');
   $('#expIn').value = String(S.cur + 1); $('#expDlg').classList.remove('hidden');
 }
-$('#expClose').onclick = () => { $('#expDlg').classList.add('hidden'); exp.blob = null; exp.job = null; };
+$('#expClose').onclick = () => { $('#expDlg').classList.add('hidden'); $('#expParts').innerHTML = ''; exp.blob = null; exp.job = null; };
 $('#expCur').onclick = () => { $('#expIn').value = String(S.cur + 1); resetExp(); };
 $('#expNotes').onclick = () => {
   const ks = Object.keys(S.ann).filter(k => S.ann[k].length).map(k => +k + 1).sort((a, b) => a - b);
   $('#expIn').value = ks.join(','); $('#expMsg').textContent = ks.length ? `${ks.length} صفحة عليها ملاحظات` : 'لا توجد ملاحظات بعد'; resetExp(false);
 };
 $('#expIn').oninput = () => resetExp();
-function resetExp(clear = true) { $('#expMk').classList.add('hidden'); $('#expSv').classList.add('hidden'); $('#expNameBox').classList.add('hidden'); exp.blob = null; if (clear) $('#expMsg').textContent = ''; $('#expShare').classList.add('hidden'); $('#expSave').classList.add('hidden'); $('#expGo').classList.remove('hidden'); }
+function resetExp(clear = true) { $('#expParts').innerHTML = ''; $('#expMk').classList.add('hidden'); $('#expSv').classList.add('hidden'); $('#expNameBox').classList.add('hidden'); exp.blob = null; if (clear) $('#expMsg').textContent = ''; $('#expShare').classList.add('hidden'); $('#expSave').classList.add('hidden'); $('#expGo').classList.remove('hidden'); }
 async function buildPdf(imgs) {
   const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
   const push = b => { if (typeof b === 'string') b = enc.encode(b); chunks.push(b); len += b.length; };
@@ -3686,6 +3751,8 @@ $('#expGo').onclick = async () => {
     msg.textContent = `الملف جاهز: ${list.length} صفحة (${(exp.blob.size / 1048576).toFixed(1)} ميغابايت)` + (mode === 'vector' ? ' — بجودة الأصل، تكبّره كما تشاء' : ' — بصورة عالية الدقة');
     $('#expGo').classList.add('hidden'); $('#expSave').classList.remove('hidden');
     $('#expName').value = exp.name.replace(/\.pdf$/i, ''); $('#expNameBox').classList.remove('hidden');
+    if (tooBig(exp.blob)) { bigUI(list, exp.blob); $('#expGo').disabled = false; return; }
+    partsUI(list, exp.blob);
     if (navigator.canShare && navigator.canShare({files: [new File([exp.blob], 'a.pdf', {type: 'application/pdf'})]})) $('#expShare').classList.remove('hidden');
   } catch (e) { console.error(e); msg.textContent = 'تعذّر تجهيز الملف'; }
   $('#expGo').disabled = false;
