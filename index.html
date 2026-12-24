@@ -457,7 +457,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=20</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=21</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1018,7 +1018,7 @@ async function showLibrary() {
     const rn = document.createElement('button'); rn.title = 'إعادة تسمية'; rn.innerHTML = icon('pen');
     rn.onclick = async e => { e.stopPropagation(); const n = await ask({title: 'اسم الكتاب', input: b.name, ok: 'حفظ'}); if (n && n.trim()) { b.name = n.trim(); await dbPut('meta', b); showLibrary(); } };
     const dl = document.createElement('button'); dl.title = 'حذف'; dl.innerHTML = icon('trash');
-    dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); showLibrary(); } };
+    dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { tearSound(); await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); showLibrary(); } };
     acts.append(rn, dl);
     { let tm = null, sx = 0, sy = 0; const clr = () => { clearTimeout(tm); tm = null; };
       c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); if (libSel.size) return; tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} dl.onclick({stopPropagation() {}}); }, 550); });
@@ -1032,6 +1032,26 @@ async function showLibrary() {
 }
 /* ----- مجموعات الصفحة الأولى: كل يوم وحده، وأجزاء كل تقسيم وحدها ----- */
 const libSel = new Set();
+/* صوت سلة المحذوفات عند أي حذف، يُولَّد هنا فلا يحتاج ملفًا ولا إنترنت */
+let tearCtx = null;
+function binSamples(rate) {
+  const d = new Float32Array(Math.floor(rate * .75)), rnd = () => Math.random() * 2 - 1; let lp = 0;
+  for (let i = 0; i < d.length; i++) {
+    const t = i / rate;
+    if (t < .34) { const e = Math.sin(Math.PI * t / .34); lp += (.03 + .35 * e) * (rnd() - lp); d[i] = lp * e * 1.2; }          /* الانزلاق */
+    else { const u = t - .34; d[i] = Math.sin(2 * Math.PI * (110 - 60 * u) * u) * Math.exp(-14 * u) * .9 + rnd() * Math.exp(-40 * u) * .4; }   /* الارتطام */
+  }
+  for (let k = 0; k < 25; k++) { const a = Math.floor((.4 + Math.random() * .25) * rate), m = 200 + Math.random() * 500, amp = Math.random() * .2; for (let i = 0; i < m && a + i < d.length; i++) d[a + i] += rnd() * amp * Math.exp(-5 * i / m); }
+  let top = 0; for (const v of d) top = Math.max(top, Math.abs(v)); for (let i = 0; i < d.length; i++) d[i] *= .7 / (top || 1);
+  return d;
+}
+function tearSound() {
+  try {
+    tearCtx = tearCtx || new (window.AudioContext || window.webkitAudioContext)(); tearCtx.resume();
+    const d = binSamples(tearCtx.sampleRate), buf = tearCtx.createBuffer(1, d.length, tearCtx.sampleRate); buf.getChannelData(0).set(d);
+    const src = tearCtx.createBufferSource(); src.buffer = buf; src.connect(tearCtx.destination); src.start();
+  } catch (e) {}
+}
 const dayName = t => {
   const d = new Date(t || 0), now = new Date(), y = new Date(now - 864e5), date = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
   const wd = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][d.getDay()];
@@ -1073,6 +1093,7 @@ function libBar() {
     del.onclick = async () => {
       const ids = [...libSel];
       if (!await ask({title: 'حذف المحدد؟', msg: `سيُحذف ${ids.length} مع كل ملاحظاتك عليها نهائيًا.`, ok: 'حذف', danger: true})) return;
+      tearSound();
       for (const id of ids) { await dbDel('meta', id); await dbDel('files', id); await dbDel('ann', id); await dropParts(id); }
       await showLibrary(); toast(`حُذف ${ids.length} ✓`);
     };
@@ -2269,14 +2290,14 @@ async function showRecList() {
     mk('إرسال', async () => { const m = {textContent: ''}; await shareRec(r, m); if (m.textContent) toast(m.textContent, 3500); });
     mk('حفظ', () => { const m = {textContent: ''}; saveRec(r, m); toast(m.textContent, 3000); });
     mk('✎', async () => { const n = await ask({title: 'اسم التسجيل', input: r.name, ok: 'حفظ'}); if (n && n.trim()) { r.name = n.trim(); r.file = r.name.replace(/[\\/:*?"<>|]/g, '') + '.' + (r.type.includes('mp4') ? 'mp4' : 'webm'); await dbPut('recs', r); showRecList(); } });
-    mk('🗑', async () => { if (await ask({title: 'حذف التسجيل؟', msg: `سيُحذف «${r.name}» نهائيًا.`, ok: 'حذف', danger: true})) { await dbDel('recs', r.id); showRecList(); } });
+    mk('🗑', async () => { if (await ask({title: 'حذف التسجيل؟', msg: `سيُحذف «${r.name}» نهائيًا.`, ok: 'حذف', danger: true})) { tearSound(); await dbDel('recs', r.id); showRecList(); } });
     box.append(row);
   }
   $('#rlDlg').classList.remove('hidden');
 }
 async function delRec(rec, after) {
   if (!rec || !await ask({title: 'حذف التسجيل؟', msg: `سيُحذف «${rec.name}» نهائيًا من البرنامج.`, ok: 'حذف', danger: true})) return;
-  try { await dbDel('recs', rec.id); } catch (e) { toast('تعذّر الحذف'); return; }
+  tearSound(); try { await dbDel('recs', rec.id); } catch (e) { toast('تعذّر الحذف'); return; }
   after(); toast('تم حذف التسجيل'); if (!$('#rlDlg').classList.contains('hidden')) showRecList();
 }
 $('#rpDel').onclick = () => delRec(rpRec, () => { $('#rpClose').onclick(); rpRec = null; });
@@ -2640,7 +2661,7 @@ $('#sigImg').onclick = () => {
   };
   inp.click();
 };
-$('#sigNew').onclick = () => { try { localStorage.removeItem('muallim-sig'); } catch (e) {} sigMode(''); };
+$('#sigNew').onclick = () => { tearSound(); try { localStorage.removeItem('muallim-sig'); } catch (e) {} sigMode(''); };
 $('#sigClose').onclick = () => $('#sigDlg').classList.add('hidden');
 $('#sigUse').onclick = () => {
   let src = SIG.saved;
@@ -2734,7 +2755,8 @@ function recolorRecent(c) {
   const ops = r.items.filter(o => o.t === S.tool && o.c !== c && (S.ann[r.p] || []).includes(o)).map(item => { const prev = {c: item.c}; item.c = c; return {type: 'mod', p: r.p, item, prev, next: {c}}; });
   if (ops.length) { commit(ops); requestDraw(r.p); }
 }
-function commit(ops) { if (!ops.length) return; noteRecent(ops); S.undo.push(ops); S.redo.length = 0; updateUndoUI(); scheduleSave(); }
+function commit(ops) { if (!ops.length) return; noteRecent(ops);
+  if (ops.some(o => o.type === 'del') && (S.tool === 'eraser' || !ops.some(o => o.type === 'add'))) tearSound(); S.undo.push(ops); S.redo.length = 0; updateUndoUI(); scheduleSave(); }
 function updateUndoUI() { $('#undoBtn').disabled = !S.undo.length; $('#redoBtn').disabled = !S.redo.length; }
 function undo() {
   finishText(); const ops = S.undo.pop(); if (!ops) return;
@@ -3705,7 +3727,7 @@ function renderSaved(items, id, kept) {
     $('#expClose').click(); await closeBook(); await importFiles(files, batch);
     toast(`أُضيفت ${files.length} أجزاء إلى الصفحة الأولى ✓`, 4000);
   });
-  mk('حذف الأجزاء', 'btn ghost', async b => { if (b.textContent === 'حذف الأجزاء') { b.textContent = 'اضغط مرة أخرى للحذف'; return; } await dropParts(id); box.innerHTML = ''; });
+  mk('حذف الأجزاء', 'btn ghost', async b => { if (b.textContent === 'حذف الأجزاء') { b.textContent = 'اضغط مرة أخرى للحذف'; return; } tearSound(); await dropParts(id); box.innerHTML = ''; });
 }
 for (const ev of ['focus', 'click']) $('#expName').addEventListener(ev, e => { const t = e.target; setTimeout(() => t.select(), 30); });
 async function shareWhole() {                    /* من القائمة: الملف كله إلى نافذة المشاركة مباشرة، بلا أي سؤال */
