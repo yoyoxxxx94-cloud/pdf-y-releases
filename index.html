@@ -287,6 +287,9 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #viewer.e #recBtn,#viewer.e #selBtn,#viewer.e #mvBtn,#viewer.e #fixBtn,#viewer.e #ptrBtn,#viewer.e #curBtn,#viewer.e #redoBtn,#viewer.e #menuBtn{display:none!important}
 #viewer.e #modeBtn{background:#16a34a!important}
 #toolRow .tb.live{background:#fde2df;color:#b91c1c}
+#zbtns{position:fixed;left:6px;top:42%;z-index:14;display:flex;flex-direction:column;gap:8px}
+#zbtns button{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.9);color:#0f766e;font-size:24px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.28);touch-action:manipulation}
+@media (orientation:landscape) and (max-height:560px){#zbtns{left:54px;top:38%}}
 #ePop{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 120px));background:#0f172a;color:#fff;border-radius:16px;padding:12px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
 #ePop .ex{position:absolute;top:4px;right:8px;background:none;color:#94a3b8;font-size:16px}
 #ePop .ew{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:20px;font-weight:700}
@@ -296,8 +299,18 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #ePop .eb{background:#16a34a;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:800;flex:none}
 #ePop .eb.red{background:#b91c1c}#ePop .er{display:flex;gap:8px;justify-content:center;margin-top:10px}#ePop audio{width:100%}
 #eRec{position:fixed;left:50%;transform:translateX(-50%);top:58px;z-index:50;background:#b91c1c;color:#fff;border-radius:20px;padding:9px 16px;font-weight:800;font-size:14px;white-space:nowrap}
-.etag{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:3}
-.etag button{background:#f0fdf4;color:#166534;border:1px solid #86efac;border-radius:12px;font-size:11px;font-weight:800;padding:3px 9px}
+.etag{position:absolute;left:4px;right:4px;bottom:4px;display:flex;justify-content:center;align-items:stretch;gap:6px;direction:rtl;white-space:nowrap;z-index:3;pointer-events:none}
+.etag>*{pointer-events:auto;height:26px;display:flex;align-items:center;background:#f0fdf4;color:#166534;border:1px solid #86efac;border-radius:13px;font-size:11.5px;font-weight:800;padding:0 11px}
+.etag span{background:#166534;color:#fff;border-color:#166534}
+.ebox{position:absolute;border:2px solid #16a34a;border-radius:7px;pointer-events:none;z-index:3}
+.ebox button{position:absolute;left:100%;top:-2px;pointer-events:auto;background:#16a34a;color:#fff;border-radius:0 8px 8px 0;font-size:11px;font-weight:800;padding:3px 5px;line-height:1.5;white-space:nowrap;direction:ltr}
+#ePop.mini{width:max-content;padding:6px;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.3)}
+#ePop.mini .ex{display:none}
+#ePop .es{display:flex;gap:6px;align-items:stretch;direction:rtl}
+#ePop .es input{width:96px;height:46px;border:1px solid #cbd5e1;border-radius:12px;text-align:center;font:inherit;font-size:16px;font-weight:800;color:#111;background:#f8fafc}
+#ePop .es input::placeholder{color:#9ca3af;font-size:12px;font-weight:400}
+#ePop .es button{width:48px;height:46px;border-radius:12px;background:#0f766e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:800;padding:0}
+#ePop .es button .ic{width:20px;height:20px}
 #sigDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:56;padding:16px}#sigDlg.hidden{display:none}
 #sigDlg .box{background:#fff;border-radius:18px;padding:16px;width:min(420px,100%);max-height:94vh;overflow:auto}#sigDlg h3{margin:0 0 6px;font-size:18px}#sigDlg p{margin:0 0 8px;color:var(--mut);font-size:13.5px}
 #sigPad{width:100%;aspect-ratio:32/15;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff;margin-bottom:10px}#sigDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -473,7 +486,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=23</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=24</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -514,6 +527,7 @@ body.focus #focusBtn{display:block}
     <div id="menu" class="hidden"></div>
   </div>
   <div id="scroller"><div id="pages"></div></div>
+  <div id="zbtns"><button id="zIn" title="تكبير">+</button><button id="zOut" title="تصغير">−</button></div>
   <div id="tools">
     <div class="row" id="toolRow"></div>
     <div class="row">
@@ -986,7 +1000,6 @@ function ask({title, msg = '', input = null, ok = 'موافق', danger = false})
   });
 }
 const IC = {
-  pencil: '<path d="M4 20l1.200-4.800L16 4.400a2 2 0 0 1 2.800 0l.800.800a2 2 0 0 1 0 2.800L8.800 18.800z"/><path d="M14 6.500l3.500 3.500"/><path d="M5.200 15.200l3.600 3.600"/>',
   tr: '<path d="M3 6h9M7.500 4v2M10.500 6c-.800 4-3.500 7-7 8.500M5 9c1 2.500 3 4.300 6 5.500"/><path d="M12.500 20l4-10 4 10M14 16.500h5"/>',
   sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 8h10"/><path d="M7 13h10M7 17h10" stroke-dasharray="2 2"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>',
@@ -1885,8 +1898,8 @@ addEventListener('drop', e => { e.preventDefault(); if (!$('#lib').classList.con
 /* =====================================================================
    العارض
    ===================================================================== */
-const COLORS = ['#d93025', '#188038', '#1a56db', '#111111', '#f57c00', '#7b1fa2'];
-const COLOR_NAMES = ['أحمر', 'أخضر', 'أزرق', 'أسود', 'برتقالي', 'بنفسجي'];
+const COLORS = ['#d93025', '#188038', '#1a56db', '#111111', '#f57c00', '#7b1fa2', '#6b7280'];
+const COLOR_NAMES = ['أحمر', 'أخضر', 'أزرق', 'أسود', 'برتقالي', 'بنفسجي', 'رصاصي'];
 const PEN_W = [1.6, 3.2, 6], UL_W = [1.6, 2.6, 4], HL_W = [10, 16, 26], FS = [14, 20, 30], ER = [8, 14, 24];
 const TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['ul', 'تسطير'], ['hl', 'تظليل'], ['lens', 'عدسة'], ['text', 'نص'], ['shape', 'أشكال'], ['eraser', 'ممحاة']];
 
@@ -1930,6 +1943,7 @@ async function openBook(id) {
     const p1 = await S.doc.getPage(1); const v = p1.getViewport({scale: 1});
     pagesEl.innerHTML = ''; S.pages = []; S.visible.clear(); S.pick = new Set();
     for (let i = 0; i < S.doc.numPages; i++) makePage(i, v.width, v.height);
+    eSizes(v.height);
     S.io?.disconnect();
     S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
     applyMode(isSheet(meta) ? 'y' : meta.mode === 'e' ? 'e' : 'w'); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
@@ -2071,7 +2085,7 @@ function initInk(i) {      // طبقة الكتابة جاهزة فورًا قب
 function checkRegions() {
   const sr = scroller.getBoundingClientRect();
   for (const i of S.visible) {
-    const P = S.pages[i]; if (!P.rg || !P.rg.partial || P.rg.tight || P.gen !== S.gen) continue;
+    const P = S.pages[i]; if (!P || !P.rg || !P.rg.partial || P.rg.tight || P.gen !== S.gen) continue;
     const pr = P.el.getBoundingClientRect(), g = P.rg, ex = sr.width * .3, ey = sr.height * .3;
     const a0 = Math.max(0, sr.left - ex - pr.left), a1 = Math.min(P.w * S.scale, sr.right + ex - pr.left);
     const b0 = Math.max(0, sr.top - ey - pr.top), b1 = Math.min(P.h * S.scale, sr.bottom + ey - pr.top);
@@ -2106,6 +2120,42 @@ $('#pgIn').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 
 /* ----- التكبير والاتجاه ----- */
 const snapZ = z => { z = Math.max(1, Math.min(ZMAX, z)); return z < 1.06 ? 1 : z; };   // أصغر حجم: الصفحة ملائمة للشاشة تمامًا وتثبت
+/* زرا التكبير الجانبيان: يبقى ما في وسط الشاشة في وسطها */
+function zoomBy(k) {
+  if (!S.doc) return; finishText();
+  const v = scroller.getBoundingClientRect(), cx = v.left + v.width / 2, cy = v.top + v.height / 2;
+  let best = null, d = 1e9;
+  for (const P of S.pages) { const r = P.el.getBoundingClientRect(), q = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)); if (q < d) { d = q; best = P; } }
+  const z = snapZ(S.zoom * k); if (!best || Math.abs(z - S.zoom) < .001) return;
+  const r = best.el.getBoundingClientRect(), fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
+  clearTimeout(panT); S.zoom = z; layout(false);
+  const n = best.el.getBoundingClientRect(); scroller.scrollBy({left: n.left + fx * n.width - cx, top: n.top + fy * n.height - cy, behavior: 'instant'});
+  scheduleMeta(); buildMenu();
+}
+/* إذا كبّرتَ الصفحة ووصلتْ كتابتك قرب الحافة، تتحرك الصفحة وحدها بعد أن ترفع القلم */
+let panT = 0, lastInk = null;
+const PAN_EDGE = .2, PAN_WAIT = 550;
+function autoPan(i, p) {
+  clearTimeout(panT);
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]), now = {i, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2};
+  const prev = lastInk; lastInk = now;
+  const el = S.pages[i] && S.pages[i].el; if (!el) return;
+  const r = el.getBoundingClientRect(), v = scroller.getBoundingClientRect(), k = r.width / S.pages[i].w;
+  /* اتجاه الكتابة: من موضع الخط السابق في السطر نفسه (العربي يسارًا والإنجليزي يمينًا)، وإلا من اتجاه السحبة */
+  let dir = 0;
+  if (prev && prev.i === i && Math.abs(now.y - prev.y) * k < 40 && Math.abs(now.x - prev.x) * k > 3) dir = Math.sign(now.x - prev.x);
+  else if (Math.abs(xs[xs.length - 1] - xs[0]) * k > 40) dir = Math.sign(xs[xs.length - 1] - xs[0]);
+  if (!dir) return;
+  const edge = dir > 0 ? r.left + Math.max(...xs) * k : r.left + Math.min(...xs) * k;
+  const near = dir > 0 ? edge > v.right - v.width * PAN_EDGE && r.right > v.right + 2 : edge < v.left + v.width * PAN_EDGE && r.left < v.left - 2;
+  if (!near) return;
+  panT = setTimeout(() => {
+    if (S.stroke || !S.pages[i] || S.pages[i].el !== el) return;
+    const room = dir > 0 ? el.getBoundingClientRect().right + 8 - v.right : el.getBoundingClientRect().left - 8 - v.left;
+    const want = edge - (v.left + v.width * (dir > 0 ? .3 : .7));
+    scroller.scrollBy({left: dir > 0 ? Math.min(want, room) : Math.max(want, room), behavior: 'smooth'});
+  }, PAN_WAIT);
+}
 function setZoom(z) { S.zoom = snapZ(z); layout(true); scheduleMeta(); buildMenu(); }
 scroller.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); } }, {passive: false});
 let rzT; let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW && !S.horiz) return; rzW = innerWidth; clearTimeout(rzT); rzT = setTimeout(() => layout(true), 200); });      // تغيّر الارتفاع فقط (لوحة المفاتيح أو شريط المتصفح) لا يعيد تخطيط الصفحة
@@ -2617,7 +2667,7 @@ const zf = () => 1 / Math.max(1, S.zoom);   // كلما كبّرتَ صار ال
 function sizeFor(tool) { const n = S.size + 3;   // الرقم 1 يساوي ما كان سابقًا 4
   if (tool === 'text') return S.tsize; return +(({pen: 1.1, ul: .9, hl: 5}[tool] * n) * zf()).toFixed(3); }
 const ER_R = [3.5, 9, 18], ER_N = ['صغير', 'متوسط', 'كبير'];
-const W_SIZED = new Set(['pen', 'pencil', 'ul', 'hl', 'eraser']), W_PEN = [1, 3, 7];
+const W_SIZED = new Set(['pen', 'ul', 'hl', 'eraser']), W_PEN = [1, 3, 7];
 const erPx = () => ER_R[S.er];   // نصف قطر الممحاة بالبكسل على الشاشة، ثابت مهما كبّرت أو صغّرت
 function applyToolClass() { scroller.classList.toggle('drawing', S.tool !== 'hand'); scroller.classList.toggle('penonly', S.penOnly); scroller.classList.toggle('cpt', S.tool === 'copy'); }
 function setTool(t) { setTimeout(fpUpdate, 0); eClose(); finishText(); S.recent = null; if (t !== 'ptr') { try { ptrHide(); } catch (e) {} } if (S.mv && t !== 'move') { const o = S.mv.i; S.mv = null; requestDraw(o); } const old = S.sel; S.sel = null; if (old) requestDraw(old.i); const oi = S.inkSel; S.inkSel = null; S.marq = null; if (oi) requestDraw(oi.i); S.tool = t; if (t === 'lens') S.wOff = false; applyToolClass(); buildTools(); updateTxtBar(); updateObjBar(); try { wheelShow(); } catch (e) {} }
@@ -2641,6 +2691,7 @@ $('#modeBtn').onclick = () => {
 };
 $('#wSend').onclick = () => shareWhole();
 $('#eRec').onclick = () => eRecStop();
+$('#zIn').onclick = () => zoomBy(1.3); $('#zOut').onclick = () => zoomBy(1 / 1.3);
 /* لمس توقيع موضوع سابقًا يحدّده من جديد لتحريكه أو تكبيره أو حذفه */
 $('#pages').addEventListener('click', e => {
   if (!S.w || S.tool !== 'hand') return; const el = e.target.closest('.page'); if (!el) return; const i = +el.dataset.i, r = el.getBoundingClientRect();
@@ -2649,8 +2700,10 @@ $('#pages').addEventListener('click', e => {
 });
 
 /* ===== وضع E (الإنجليزي): رصاص، ترجمة ونطق، ورقة شرح مسطرة، وتسجيل صوتي لكل صفحة ===== */
-const E_TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['pencil', 'رصاص'], ['ul', 'خط'], ['eraser', 'ممحاة'], ['tr', 'ترجمة'], ['sheet', 'شرح'], ['mic', 'تسجيل']];
-const PENCIL = '#6b7280', E_M = 18, E_AUD = 'e-audio';
+const E_TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['ul', 'خط'], ['eraser', 'ممحاة'], ['tr', 'ترجمة'], ['sheet', 'شرح'], ['mic', 'تسجيل']];
+const E_M = 18, E_AUD = 'e-audio';
+/* الورقة تنتهي بعد آخر سطر اختاره، ومعه هامش لشريط الأزرار */
+const eHeight = (s, H) => s.n ? E_M + (s.y1 - s.y0) + 8 + 48 + (s.n - 1) * 28 + 58 : H;
 
 /* ورقة الشرح صفحة إضافية بعد صفحتها الأصلية؛ الملف الأصلي لا يتغير */
 function eMap(meta, n) {
@@ -2666,10 +2719,10 @@ function eDoc(real, meta) {
     if (!e.s) return pg;
     const v1 = pg.getViewport({scale: 1});
     return {
-      getViewport: ({scale}) => ({width: v1.width * scale, height: v1.height * scale, scale}),
+      getViewport: ({scale}) => ({width: v1.width * scale, height: eHeight(e.s, v1.height) * scale, scale}),
       getTextContent: async () => ({items: []}),
       render({canvasContext: x, viewport, transform}) {
-        const sc = viewport.scale, t = transform || [1, 0, 0, 1, 0, 0], W = v1.width, H = v1.height, bh = e.s.y1 - e.s.y0;
+        const sc = viewport.scale, t = transform || [1, 0, 0, 1, 0, 0], W = v1.width, H = eHeight(e.s, v1.height), bh = e.s.y1 - e.s.y0;
         const tc = document.createElement('canvas'); tc.width = x.canvas.width; tc.height = Math.max(1, Math.ceil(bh * sc));
         const task = pg.render({canvasContext: tc.getContext('2d'), viewport: pg.getViewport({scale: sc}), transform: [1, 0, 0, 1, t[4], -e.s.y0 * sc]});
         const promise = task.promise.then(() => {
@@ -2678,7 +2731,7 @@ function eDoc(real, meta) {
           const top = E_M + bh + 8;
           x.fillStyle = '#16a34a'; x.fillRect(0, top, W, 2);
           x.font = `700 13px ${FONT}`; x.direction = 'rtl'; x.textAlign = 'right'; x.fillText('الشرح', W - 14, top + 18);
-          x.fillStyle = '#b6cbe8'; for (let y = top + 48; y < H - 14; y += 28) x.fillRect(0, y, W, .9);
+          x.fillStyle = '#b6cbe8'; for (let y = top + 48, k = 0; e.s.n ? k < e.s.n : y < H - 14; y += 28, k++) x.fillRect(0, y, W, .9);
           x.restore();
         });
         return {promise, cancel: () => task.cancel()};
@@ -2713,7 +2766,7 @@ function ePick(words, a, b, wholeLines) {
   return words.slice(i, j + 1);
 }
 function eClose() { const s = S.esel; S.esel = null; $('#ePop').classList.add('hidden'); if (s && S.pages[s.i]) requestDraw(s.i); }
-function ePopShow(html) { const p = $('#ePop'); p.innerHTML = '<button class="ex" data-x>✕</button>' + html; p.classList.remove('hidden'); p.querySelector('[data-x]').onclick = eClose; p.style.bottom = (innerHeight - (scroller.getBoundingClientRect().bottom) + 8) + 'px'; return p; }
+function ePopShow(html) { const p = $('#ePop'); p.classList.remove('mini'); p.innerHTML = '<button class="ex" data-x>✕</button>' + html; p.classList.remove('hidden'); p.querySelector('[data-x]').onclick = eClose; p.style.bottom = (innerHeight - (scroller.getBoundingClientRect().bottom) + 8) + 'px'; return p; }
 function eDown(e, cv, i, pt) {
   eClose();
   const mode = S.tool, sel = S.esel = {i, mode, a: pt, b: pt, words: [], rects: []};
@@ -2741,9 +2794,10 @@ function eDown(e, cv, i, pt) {
       const y0 = Math.max(0, Math.min(...r.map(q => q[1])) - 4), y1 = Math.min(P.h, Math.max(...r.map(q => q[1] + q[3])) + 4);
       if (y1 - y0 < 8) { eClose(); toast('اسحب على الأسطر التي تريدها'); return; }
       if (y1 - y0 > P.h * .6) { eClose(); toast('الأسطر كثيرة، حدد أقل ليبقى مكان للشرح'); return; }
-      const n = new Set(sel.words.map(w => w.line)).size;
-      const p = ePopShow(`<div class="et">${n ? 'حددت ' + n + (n > 2 && n < 11 ? ' أسطر' : ' سطرًا') : 'حددت جزءًا من الصفحة'}</div><button class="eb" data-go>اعمل ورقة شرح</button>`);
-      p.querySelector('[data-go]').onclick = () => { eClose(); eAddSheet(i, y0, y1); };
+      const p = ePopShow(`<div class="es"><input type="number" inputmode="numeric" min="1" max="40" placeholder="عدد الأسطر"><button data-go>${icon('sheet')}<span>إنشاء</span></button></div>`);
+      p.classList.add('mini');
+      const inp = p.querySelector('input'), go = () => { const v = Math.round(+inp.value); if (!(v >= 1 && v <= 40)) { toast('اكتب عدد الأسطر من 1 إلى 40'); inp.focus(); return; } eClose(); eAddSheet(i, y0, y1, v); };
+      p.querySelector('[data-go]').onclick = go; inp.onkeydown = ev => { if (ev.key === 'Enter') go(); };
     }
   };
 }
@@ -2776,19 +2830,21 @@ async function eRebuild(cur) {
   const v = (await S.real.getPage(1)).getViewport({scale: 1});
   S.gen++; pagesEl.innerHTML = ''; S.pages = []; S.visible.clear(); S.pick = new Set();
   for (let i = 0; i < S.doc.numPages; i++) makePage(i, v.width, v.height);
+  eSizes(v.height);
   S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
   $('#pgTot').textContent = '/ ' + S.doc.numPages; $('#pgIn').max = S.doc.numPages;
   S.cur = cur; layout(false); scrollToPage(cur); updateUndoUI(); eBadges();
   S.book.view = null; S.book.lastPage = cur; await dbPut('meta', S.book);
 }
+function eSizes(H) { if (!S.real || !S.book.sheets) return; S.pages.forEach((P, i) => { const e = eEntry(i); if (e && e.s) P.h = eHeight(e.s, H); }); }
 function eShift(from, by) { const o = {}; for (const k in S.ann) { const n = +k; o[n >= from ? n + by : n] = S.ann[k]; } S.ann = o; }
-async function eAddSheet(i, y0, y1) {
+async function eAddSheet(i, y0, y1, n) {
   finishText(); await saveNow();
   const e = eEntry(i), k = i + 1 + (S.book.sheets || []).filter(s => s.r === e.r).length;
   eShift(k, 1);
   const inside = it => (it.p && ['pen', 'ul', 'hl'].includes(it.t)) ? it.p.every(q => q[1] >= y0 - 3 && q[1] <= y1 + 6) : (it.t === 'text' && it.y >= y0 && it.y <= y1);
   S.ann[k] = (S.ann[i] || []).filter(inside).map(it => { const c = structuredClone(it), d = E_M - y0; if (c.p) c.p = c.p.map(q => [q[0], round1(q[1] + d)]); else c.y = round1(c.y + d); return c; });
-  (S.book.sheets ||= []).push({id: uid(), r: e.r, y0: round1(y0), y1: round1(y1)});
+  (S.book.sheets ||= []).push({id: uid(), r: e.r, y0: round1(y0), y1: round1(y1), n});
   await dbPut('ann', S.ann, S.book.id); await eRebuild(k); setTool('pen'); toast('اكتب شرحك على السطور');
 }
 async function eDelSheet(i) {
@@ -2807,16 +2863,41 @@ const eUrl = (id, k) => `./__eaudio/${encodeURIComponent(id)}/${k}`;
 async function eAudGet(k) { try { const r = await (await caches.open(E_AUD)).match(eUrl(S.book.id, k)); return r ? await r.blob() : null; } catch (e) { return null; } }
 async function eAudDel(k) { try { await (await caches.open(E_AUD)).delete(eUrl(S.book.id, k)); } catch (e) {} }
 async function eAudDrop(id) { try { const c = await caches.open(E_AUD), pre = `/__eaudio/${encodeURIComponent(id)}/`; for (const r of await c.keys()) if (r.url.includes(pre)) await c.delete(r); } catch (e) {} }
+/* المربع حول الأسطر التي لها شرح: يبقى ما دامت ورقتها موجودة */
+async function eBoxes(r) {
+  const pg = await S.real.getPage(r), v = pg.getViewport({scale: 1}), tc = pg.getTextContent ? await pg.getTextContent() : {items: []};
+  return (S.book.sheets || []).filter(q => q.r === r).map((q, k) => {
+    let x0 = 1e9, x1 = -1e9;
+    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const [px, py] = v.convertToViewportPoint(it.transform[4], it.transform[5]); if (py > q.y0 && py <= q.y1 + 1) { x0 = Math.min(x0, px); x1 = Math.max(x1, px + it.width); } }
+    if (x1 < 0) { x0 = v.width * .05; x1 = v.width * .95; }
+    x0 = Math.max(2, x0 - 9); x1 = Math.min(v.width - 2, x1 + 9);
+    return {s: q, k: k + 1, x: x0, y: q.y0, w: x1 - x0, h: q.y1 - q.y0, W: v.width, H: v.height};
+  });
+}
+let eBadgeJob = 0;
 async function eBadges() {
   if (!S.book || isSheet(S.book) || !S.real) return;
+  const job = ++eBadgeJob, map = eMap(S.book, S.real.numPages);
   for (let i = 0; i < S.pages.length; i++) {
-    const P = S.pages[i]; if (!P) return; P.el.querySelectorAll('.etag').forEach(x => x.remove());
-    const e = eEntry(i), has = S.book.hasAud && await eAudGet(eKey(i)); if (S.pages[i] !== P) return;
+    const P = S.pages[i]; if (!P) return;
+    const e = map[i], has = S.book.hasAud && await eAudGet(eKey(i));
+    const boxes = !e.s && (S.book.sheets || []).some(q => q.r === e.r) ? await eBoxes(e.r) : [];
+    if (job !== eBadgeJob || S.pages[i] !== P) return;
+    P.el.querySelectorAll('.etag,.ebox').forEach(x => x.remove());
+    for (const b of boxes) {
+      const d = document.createElement('div'); d.className = 'ebox';
+      Object.assign(d.style, {left: b.x / b.W * 100 + '%', top: b.y / b.H * 100 + '%', width: b.w / b.W * 100 + '%', height: b.h / b.H * 100 + '%'});
+      const t = document.createElement('button'); t.textContent = `${b.k} ←`; t.title = 'ورقة الشرح'; t.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
+      t.onclick = ev => { ev.stopPropagation(); const at = eMap(S.book, S.real.numPages).findIndex(m => m.s && m.s.id === b.s.id); if (at >= 0) scrollToPage(at); };
+      d.append(t); P.el.append(d);
+    }
     if (!e.s && !has) continue;
-    const box = document.createElement('div'); box.className = 'etag'; box.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
-    if (has) { const b = document.createElement('button'); b.textContent = '🎧 الصوت'; b.onclick = ev => { ev.stopPropagation(); eAudPanel(i); }; box.append(b); }
-    if (e.s) { const b = document.createElement('button'); b.textContent = '✕ حذف ورقة الشرح'; b.onclick = ev => { ev.stopPropagation(); eDelSheet(i); }; box.append(b); }
-    P.el.append(box);
+    const bar = document.createElement('div'); bar.className = 'etag'; bar.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
+    const add = (tag, text, fn) => { const b = document.createElement(tag); b.textContent = text; if (fn) b.onclick = ev => { ev.stopPropagation(); fn(); }; bar.append(b); };
+    if (e.s) add('span', `ورقة شرح ${(S.book.sheets || []).filter(q => q.r === e.r).indexOf(e.s) + 1}`);
+    if (has) add('button', '🎧 الصوت', () => eAudPanel(i));
+    if (e.s) add('button', '✕ حذف الورقة', () => eDelSheet(i));
+    P.el.append(bar);
   }
 }
 async function eAudPanel(i) {
@@ -2846,9 +2927,15 @@ async function eRecStart(i) {
   tick(); EREC.tm = setInterval(tick, 500); bar.classList.remove('hidden'); buildTools();
 }
 function eRecStop() { if (EREC.mr && EREC.mr.state !== 'inactive') EREC.mr.stop(); }
+/* ورقة الشرح قصيرة، فإذا كانت ظاهرة أمامك فالصوت لها ولو كان وسط الشاشة على الصفحة التي تليها */
+function eViewPage() {
+  const v = scroller.getBoundingClientRect();
+  const i = S.pages.findIndex((P, k) => { const e = eEntry(k); if (!e || !e.s) return false; const r = P.el.getBoundingClientRect(); return Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top) > r.height * .7; });
+  return i < 0 ? S.cur : i;
+}
 async function eMicTap() {
   eClose(); if (EREC.mr) { eRecStop(); return; }
-  if (await eAudGet(eKey(S.cur))) eAudPanel(S.cur); else eRecStart(S.cur);
+  const i = eViewPage(); if (await eAudGet(eKey(i))) eAudPanel(i); else eRecStart(i);
 }
 /* ملفات الصوت المرافقة للملف عند الإرسال، بأسماء فيها رقم الصفحة */
 async function eAudFiles(base) {
@@ -3087,7 +3174,7 @@ pagesEl.addEventListener('pointerdown', e => {
   if (S.penOnly && e.pointerType === 'touch' && !['cbox', 'tr', 'sheet'].includes(S.tool)) return;   /* أداة النسخ تعمل بالإصبع دائمًا */
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   const i = +cv.parentElement.dataset.i, P = S.pages[i], pt = toPage(e, P);
-  e.preventDefault(); finishText();
+  e.preventDefault(); clearTimeout(panT); finishText();
   if (S.tool === 'lens') { lensEnter(e, i); return; }
   if (S.tool === 'cbox') { cbDown(e, cv, i, pt); return; }
   if (S.tool === 'tr' || S.tool === 'sheet') { eDown(e, cv, i, pt); return; }
@@ -3151,8 +3238,7 @@ pagesEl.addEventListener('pointerdown', e => {
   const st = S.stroke = {i, id: e.pointerId, tool: S.tool, start: pt, ops: [], cv};
   if (S.tool === 'eraser') { S.ecur = {i, x: pt.x, y: pt.y, r: erPx() / S.scale}; eraseAt(i, pt, st.ops); }
   else {
-    const pc = S.tool === 'pencil', t = pc ? 'pen' : S.tool, item = {t, c: pc ? PENCIL : S.color, w: pc ? +(sizeFor('pen') * .75).toFixed(3) : sizeFor(t), p: [[round1(pt.x), round1(pt.y)]]};
-    st.tool = t;
+    const t = S.tool, item = {t, c: S.color, w: sizeFor(t), p: [[round1(pt.x), round1(pt.y)]]};
     if (t !== 'pen') item.p.push([round1(pt.x), round1(pt.y)]);
     S.live = {i, item};
   }
@@ -3251,7 +3337,7 @@ function onUp(e) {
   else {
     const item = S.live.item; let keep = true;
     if (st.tool !== 'pen' && Math.abs(item.p[1][0] - item.p[0][0]) < 3) keep = false;
-    if (keep) { const a = (S.ann[st.i] ||= []); a.push(item); commit([{type: 'add', p: st.i, item, idx: a.length - 1}]); }
+    if (keep) { const a = (S.ann[st.i] ||= []); a.push(item); commit([{type: 'add', p: st.i, item, idx: a.length - 1}]); autoPan(st.i, item.p); }
   }
   S.live = null; S.stroke = null; S.ecur = null; requestDraw(st.i);
 }
@@ -4119,6 +4205,7 @@ async function buildVectorPdf(list, msg) {
         const r = await rasterPage(n); page = out.addPage([r.pw, r.ph]); const im = await out.embedJpg(r.data); page.drawImage(im, {x: 0, y: 0, width: r.pw, height: r.ph}); continue;
       }
       page = out.addPage(cp); box = {x0: cb.x, y0: cb.y, h: cb.height};
+      for (const b of await eBoxes(r)) page.drawRectangle({x: box.x0 + b.x, y: box.y0 + box.h - b.y - b.h, width: b.w, height: b.h, borderColor: L.rgb(.086, .64, .29), borderWidth: 1.8});
     }
     await overlayItems(L, out, page, S.ann[n - 1] || [], box);
     await new Promise(r => setTimeout(r));
