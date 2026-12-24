@@ -225,9 +225,12 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #expDlg .chips button{padding:8px 12px;border-radius:10px;background:#f1f5f9;font-size:13px;font-weight:700}
 #expMsg{min-height:22px;margin-bottom:10px;color:var(--ink);font-size:14px}
 #expDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
+#expSaved:empty{display:none}#expSaved{margin-bottom:10px}#expSaved label{width:100%;font-size:13px;font-weight:700}#expSaved .part{flex:1}#expSaved .prow{display:flex;gap:8px;width:100%;align-items:stretch}
+#expSaved .tick{width:46px;flex:none;border:2px solid #94a3b8;border-radius:12px;background:#fff;color:transparent;font-size:22px;font-weight:900}#expSaved .tick.on{background:#0f766e;border-color:#0f766e;color:#fff}
+#expSaved .sendsel{width:100%}
 #expParts:empty{display:none}#expParts{margin-bottom:10px}#partRow{width:100%;background:#f1f5f9;border-radius:14px;padding:10px}#partRow label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
 #partRow .nums,#partRow .go{display:flex;gap:6px;margin-bottom:6px}#partRow .go{margin:0}#partRow .nums button{flex:1;height:36px;border-radius:10px;background:#fff;font-weight:700}#partRow .nums button.on{background:#0f766e;color:#fff}
-#partRow #partMb{flex:1;min-width:0;width:auto;margin:0;text-align:center}#partList{width:100%}
+#partRow #partMb{flex:1;min-width:0;width:auto;margin:0;text-align:center;border:2px solid #cbd5e1;border-radius:12px;font-size:16px;background:#fff}#partMb::placeholder{color:#9ca3af}#partList{width:100%}
 #bkDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:55;padding:20px}
 #bkDlg .box{background:#fff;border-radius:18px;padding:20px;width:min(400px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #bkDlg h3{margin:0 0 8px;font-size:18px}#bkDlg p{margin:0 0 12px;color:var(--mut);line-height:1.7;font-size:14px}
@@ -446,7 +449,7 @@ body.focus #focusBtn{display:block}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
 </style>
-<script>window.WEB_VER=18</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=19</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -577,8 +580,9 @@ body.focus #focusBtn{display:block}
   <input id="expIn" dir="ltr" inputmode="text" placeholder="5">
   <div class="chips"><button id="expCur">الصفحة الحالية</button><button id="expNotes">الصفحات التي عليها ملاحظاتي</button></div>
   <div id="expMsg"></div>
-  <div id="expParts" class="btns"></div>
   <div id="expNameBox" class="hidden"><label id="expNameL" for="expName">اسم الملف (يمكنك تعديله قبل المشاركة)</label><input id="expName"></div>
+  <div id="expSaved" class="btns"></div>
+  <div id="expParts" class="btns"></div>
   <div class="btns"><button class="btn hidden" id="expMk">إنشاء الملف وإرساله</button><button class="btn sec hidden" id="expSv">حفظ على الجهاز</button><button class="btn" id="expGo">تجهيز الملف</button><button class="btn hidden" id="expShare">مشاركة</button><button class="btn hidden" id="expSave">حفظ على الجهاز</button><button class="btn ghost" id="expClose">إغلاق</button></div>
 </div></div>
 <div id="dlg" class="hidden"><div class="box">
@@ -1003,7 +1007,7 @@ async function showLibrary() {
     const rn = document.createElement('button'); rn.title = 'إعادة تسمية'; rn.innerHTML = icon('pen');
     rn.onclick = async e => { e.stopPropagation(); const n = await ask({title: 'اسم الكتاب', input: b.name, ok: 'حفظ'}); if (n && n.trim()) { b.name = n.trim(); await dbPut('meta', b); showLibrary(); } };
     const dl = document.createElement('button'); dl.title = 'حذف'; dl.innerHTML = icon('trash');
-    dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); showLibrary(); } };
+    dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); showLibrary(); } };
     acts.append(rn, dl);
     { let tm = null, sx = 0, sy = 0; const clr = () => { clearTimeout(tm); tm = null; };
       c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} dl.onclick({stopPropagation() {}}); }, 550); });
@@ -3546,21 +3550,16 @@ function partsUI(list, blob) {
   const box = $('#expParts'); box.innerHTML = '';
   if (list.length < 2) return;
   const row = document.createElement('div'); row.id = 'partRow';
-  row.innerHTML = '<label>أقصى حجم للجزء (ميغابايت)</label><div class="nums"></div><div class="go"><input id="partMb" type="number" inputmode="decimal" min="1"><button class="btn" id="partGo">قسّمه</button></div>';
+  row.innerHTML = '<div class="go"><input id="partMb" type="number" inputmode="decimal" min="1" placeholder="أقصى حجم بالميغا"><button class="btn" id="partGo">قسّمه</button></div>';
   const out = document.createElement('div'); out.className = 'btns'; out.id = 'partList'; box.append(row, out);
   const inp = row.querySelector('#partMb'), go = row.querySelector('#partGo');
-  inp.value = localStorage.getItem('muallim-partmb') || 20;
-  const nums = row.querySelector('.nums'), mark = () => [...nums.children].forEach(c => c.classList.toggle('on', c.textContent === inp.value));
-  for (const n of [10, 15, 20, 50]) { const c = document.createElement('button'); c.textContent = n; c.onclick = () => { inp.value = n; mark(); }; nums.append(c); }
-  inp.oninput = mark; mark();
   go.onclick = () => splitSend(list, blob, inp, go, out);
 }
 async function splitSend(list, blob, inp, go, out) {
   const mb = +inp.value, msg = $('#expMsg');
   if (!(mb >= 1)) { msg.textContent = 'اكتب رقمًا من 1 فأكثر'; return; }
   const top = window.__shareMax || mb * 1048576;
-  localStorage.setItem('muallim-partmb', inp.value);
-  go.disabled = true; out.innerHTML = '';
+  go.disabled = true; out.innerHTML = ''; $('#expSaved').innerHTML = '';
   const job = exp.job = {}, parts = [], base = expFileName().replace(/\.pdf$/i, '');
   try {
     let at = 0, take = Math.max(1, Math.floor(list.length * top * .92 / blob.size));
@@ -3574,20 +3573,78 @@ async function splitSend(list, blob, inp, go, out) {
   } catch (e) { console.error(e); msg.textContent = 'تعذّر التقسيم، استعمل «حفظ على الجهاز».'; go.disabled = false; return; }
   go.disabled = false; $('#expMk').classList.add('hidden'); $('#expShare').classList.add('hidden');
   const over = parts.filter(x => x.f.size > top).length;
-  msg.textContent = (parts.length > 1 ? `${parts.length} أجزاء. أرسلها واحدًا واحدًا بالترتيب.` : 'الملف كله أصغر من الحد، جزء واحد.') + (over ? ` تنبيه: ${over} صفحة وحدها أكبر من الحد.` : '');
-  parts.forEach((part, k) => {
-    const btn = document.createElement('button'), nm = parts.length > 1 ? `${base} - ${k + 1} من ${parts.length}.pdf` : `${base}.pdf`;
-    const n = part.f.size / 1048576, size = `${n < 10 ? n.toFixed(1) : Math.round(n)} م.ب`;
-    btn.className = 'btn'; btn.textContent = `${tooBig(part.f) ? 'حفظ' : 'إرسال'} الجزء ${k + 1} (${size})`;
-    btn.onclick = async () => {
-      const file = new File([part.f], nm, {type: 'application/pdf'});
-      if (tooBig(part.f) || !navigator.share) { saveFile(file); msg.textContent = 'حُفظ في التنزيلات: ' + nm; return; }
-      try { await navigator.share({files: [file], title: nm}); btn.textContent = `✓ أُرسل الجزء ${k + 1}`; }
-      catch (e) { if (e.name !== 'AbortError') { saveFile(file); msg.textContent = 'تعذّرت المشاركة، فحُفظ في التنزيلات: ' + nm; } }
-    };
-    out.append(btn);
-  });
+  const items = parts.map((x, k) => ({nm: parts.length > 1 ? `${base} - ${k + 1} (${pageSpan(x.pages[0], x.pages[x.pages.length - 1])}).pdf` : `${base}.pdf`, size: x.f.size, from: x.pages[0], to: x.pages[x.pages.length - 1], sent: false, f: x.f}));
+  const kept = await storeParts(S.book.id, items);
+  msg.textContent = (parts.length > 1 ? `${parts.length} أجزاء` : 'الملف كله أصغر من الحد، جزء واحد') + (kept ? '، وقد حُفظت هنا. أرسلها متى شئت.' : '. أرسلها الآن قبل الإغلاق (تعذّر حفظها).') + (over ? ` تنبيه: ${over} صفحة وحدها أكبر من الحد.` : '');
+  renderSaved(items, S.book.id, kept);
 }
+/* الأجزاء تُحفظ داخل البرنامج مع الكتاب، وتبقى حتى تحذفها أو تقسّم من جديد */
+const pageSpan = (a, b) => b > a ? `من صفحة ${a} إلى ${b}` : `صفحة ${a}`;
+const PARTS = 'saved-parts', partUrl = (id, k) => `./__parts/${encodeURIComponent(id)}/${k}`;
+async function dropParts(id) {
+  try { const c = await caches.open(PARTS), pre = new URL(partUrl(id, ''), location.href).href; for (const r of await c.keys()) if (r.url.startsWith(pre)) await c.delete(r); } catch (e) {}
+}
+const partIndex = items => new Response(JSON.stringify({at: Date.now(), items: items.map(({f, ...x}) => x)}));
+async function storeParts(id, items) {
+  try {
+    await dropParts(id); const c = await caches.open(PARTS);
+    for (let k = 0; k < items.length; k++) await c.put(partUrl(id, k), new Response(items[k].f, {headers: {'content-type': 'application/pdf'}}));
+    await c.put(partUrl(id, 'index'), partIndex(items)); return true;
+  } catch (e) { console.error(e); await dropParts(id); return false; }
+}
+async function showSaved() {
+  const box = $('#expSaved'), id = S.book && S.book.id; box.innerHTML = ''; if (!id) return;
+  try {
+    const c = await caches.open(PARTS), r = await c.match(partUrl(id, 'index')); if (!r) return;
+    const x = await r.json();
+    for (let k = 0; k < x.items.length; k++) { const p = await c.match(partUrl(id, k)); if (!p) return; x.items[k].f = await p.blob(); }
+    if (S.book && S.book.id === id) renderSaved(x.items, id, true);
+  } catch (e) { console.error(e); }
+}
+function renderSaved(items, id, kept) {
+  const box = $('#expSaved'), msg = $('#expMsg'); box.innerHTML = '';
+  const head = document.createElement('label'); head.textContent = 'الأجزاء المحفوظة'; box.append(head);
+  const mk = (t, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = t; b.onclick = () => fn(b); box.append(b); return b; };
+  const picked = new Set(), rows = [];
+  items.forEach((it, k) => {
+    const n = it.size / 1048576, label = `${k + 1}) ${pageSpan(it.from, it.to)} · ${n < 10 ? n.toFixed(1) : Math.round(n)} م.ب`;
+    const file = () => new File([it.f], it.nm, {type: 'application/pdf'});
+    const row = document.createElement('div'); row.className = 'prow'; box.append(row);
+    const tick = document.createElement('button'); tick.className = 'tick'; tick.textContent = '✓'; tick.setAttribute('aria-label', `تحديد الجزء ${k + 1}`); row.append(tick);
+    tick.onclick = () => { if (picked.has(k)) picked.delete(k); else picked.add(k); tick.classList.toggle('on'); syncSel(); };
+    const main = mk((it.sent ? '✓ ' : '') + label, 'btn part', async b => {
+      if (tooBig(it.f) || !navigator.share) { saveFile(file()); msg.textContent = 'حُفظ في التنزيلات: ' + it.nm; return; }
+      try { await navigator.share({files: [file()], title: it.nm}); it.sent = true; b.textContent = '✓ ' + label; if (kept) (await caches.open(PARTS)).put(partUrl(id, 'index'), partIndex(items)); }
+      catch (e) { if (e.name !== 'AbortError') { saveFile(file()); msg.textContent = 'تعذّرت المشاركة، فحُفظ في التنزيلات: ' + it.nm; } }
+    });
+    row.append(main); rows.push({it, main, label});
+  });
+  /* المحدد يُرسل دفعة واحدة ملفاتٍ منفصلة؛ المتصفح يقبل 10 ملفات ومجموعًا لا يزيد على 50 ميغابايت */
+  const send = mk('أرسل المحدد', 'btn sendsel', async () => {
+    const ks = [...picked].sort((a, b) => a - b), files = ks.map(k => new File([items[k].f], items[k].nm, {type: 'application/pdf'}));
+    const total = files.reduce((t, f) => t + f.size, 0), mb = (total / 1048576).toFixed(0);
+    if (files.length > 10) { msg.textContent = `حددت ${files.length}، والحد 10 ملفات في المرة.`; return; }
+    if (!window.Android && total > shareMax()) { msg.textContent = `مجموع المحدد ${mb} ميغابايت، والحد 50 في المرة. قلّل التحديد وأرسل الباقي بعده.`; return; }
+    try {
+      await navigator.share({files});
+      for (const k of ks) { items[k].sent = true; rows[k].main.textContent = '✓ ' + rows[k].label; }
+      if (kept) (await caches.open(PARTS)).put(partUrl(id, 'index'), partIndex(items));
+    } catch (e) { if (e.name !== 'AbortError') msg.textContent = 'تعذّرت المشاركة، أرسلها واحدًا واحدًا.'; }
+  });
+  const syncSel = () => {
+    const t = [...picked].reduce((a, k) => a + items[k].size, 0) / 1048576;
+    send.classList.toggle('hidden', !picked.size); send.textContent = `أرسل المحدد (${picked.size}) · ${t < 10 ? t.toFixed(1) : Math.round(t)} م.ب`;
+  };
+  syncSel();
+  mk('احفظ الكل في الهاتف', 'btn sec', async () => { for (const it of items) { saveFile(new File([it.f], it.nm, {type: 'application/pdf'})); await new Promise(r => setTimeout(r, 700)); } msg.textContent = 'حُفظت الأجزاء في التنزيلات.'; });
+  mk('احفظ الكل في التطبيق', 'btn sec', async b => {          /* كل جزء كتاب مستقل في الصفحة الأولى */
+    b.disabled = true; const files = items.map(it => new File([it.f], it.nm, {type: 'application/pdf'}));
+    $('#expClose').click(); await closeBook(); await importFiles(files);
+    toast(`أُضيفت ${files.length} أجزاء إلى الصفحة الأولى ✓`, 4000);
+  });
+  mk('حذف الأجزاء', 'btn ghost', async b => { if (b.textContent === 'حذف الأجزاء') { b.textContent = 'اضغط مرة أخرى للحذف'; return; } await dropParts(id); box.innerHTML = ''; });
+}
+for (const ev of ['focus', 'click']) $('#expName').addEventListener(ev, e => { const t = e.target; setTimeout(() => t.select(), 30); });
 async function shareWhole() {                    /* من القائمة: الملف كله إلى نافذة المشاركة مباشرة، بلا أي سؤال */
   if (sharing || !S.doc) return; sharing = true; finishText();
   const list = Array.from({length: S.doc.numPages}, (_, k) => k + 1), msg = {set textContent(t) { toast(t, 0); }};
@@ -3613,7 +3670,7 @@ async function shareWhole() {                    /* من القائمة: الم�
   sharing = false;
 }
 function openExport() {
-  finishText(); exp.blob = null; $('#expParts').innerHTML = ''; $('#expMk').classList.add('hidden'); $('#expSv').classList.add('hidden'); $('#expNameBox').classList.add('hidden'); $('#expMsg').textContent = ''; $('#expShare').classList.add('hidden'); $('#expSave').classList.add('hidden'); $('#expGo').classList.remove('hidden');
+  finishText(); exp.blob = null; $('#expParts').innerHTML = ''; showSaved(); $('#expMk').classList.add('hidden'); $('#expSv').classList.add('hidden'); $('#expNameBox').classList.add('hidden'); $('#expMsg').textContent = ''; $('#expShare').classList.add('hidden'); $('#expSave').classList.add('hidden'); $('#expGo').classList.remove('hidden');
   $('#expIn').value = String(S.cur + 1); $('#expDlg').classList.remove('hidden');
 }
 $('#expClose').onclick = () => { $('#expDlg').classList.add('hidden'); $('#expParts').innerHTML = ''; exp.blob = null; exp.job = null; };
