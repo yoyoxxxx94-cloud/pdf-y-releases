@@ -448,8 +448,16 @@ body.focus #focusBtn{display:block}
 #scan .ask{margin:auto;display:flex;flex-direction:column;gap:12px;width:min(280px,80%)}
 #scan .ask button{min-height:56px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:inherit;font-size:17px}
 #scan .ask button.no{background:#374151}
+#grid .sec{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:3px solid #0f766e;padding:8px 4px 0;margin-top:6px}
+#grid .sec .t{min-width:0}#grid .sec b{display:block;font-size:14px}#grid .sec small{font-size:11px;color:var(--mut)}
+#grid .sec button{flex:none;background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:800}#grid .sec button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+#grid .card{position:relative}#grid.selecting .card::after{content:'';position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #64748b;color:#fff;font:900 18px/28px sans-serif;text-align:center}
+#grid.selecting .card.sel::after{content:'✓';background:#0f766e;border-color:#fff}#grid .card.sel{outline:3px solid #0f766e}#grid.selecting .card .acts{visibility:hidden}
+#grid.selecting{padding-bottom:90px}
+#libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
+#libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=19</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=20</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -997,7 +1005,10 @@ async function showLibrary() {
     const w = document.createElement('div'); w.className = 'bkWarn'; const lb = lastBackup(), nd = Math.floor((Date.now() - lb) / 864e5); w.innerHTML = '<span>⚠ ' + (lb ? 'آخر نسخة قبل ' + nd + ' يومًا' : 'لم تحفظ نسخة احتياطية') + '</span><button>احفظ نسخة</button>';
     w.querySelector('button').onclick = exportAll; grid.append(w);
   }
-  for (const b of books) {
+  libSel.clear(); libBar();
+  let sec = null;
+  for (const g of libGroups(books, old)) for (const b of g.books) {
+    if (sec !== g) { sec = g; grid.append(secHead(g)); }
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = '<div class="cov"></div><div class="meta"><b></b><small></small></div><div class="acts"></div>';
     c.querySelector('.cov').style.backgroundImage = b.cover ? `url(${b.cover})` : '';
@@ -1010,15 +1021,66 @@ async function showLibrary() {
     dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); showLibrary(); } };
     acts.append(rn, dl);
     { let tm = null, sx = 0, sy = 0; const clr = () => { clearTimeout(tm); tm = null; };
-      c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} dl.onclick({stopPropagation() {}}); }, 550); });
+      c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); if (libSel.size) return; tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} dl.onclick({stopPropagation() {}}); }, 550); });
       c.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clr(); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => c.addEventListener(ev, clr));
       c.addEventListener('contextmenu', e => e.preventDefault()); }
-    c.onclick = () => { if (c._lp) { c._lp = false; return; } openBook(b.id); };
+    c.onclick = () => { if (c._lp) { c._lp = false; return; } if (libSel.size) { libPick([b.id], !libSel.has(b.id)); return; } openBook(b.id); };
     c.dataset.id = b.id; grid.append(c);
   }
   markCards(books);
 }
+/* ----- مجموعات الصفحة الأولى: كل يوم وحده، وأجزاء كل تقسيم وحدها ----- */
+const libSel = new Set();
+const dayName = t => {
+  const d = new Date(t || 0), now = new Date(), y = new Date(now - 864e5), date = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  const wd = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][d.getDay()];
+  return d.toDateString() === now.toDateString() ? `اليوم · ${wd} ${date}` : d.toDateString() === y.toDateString() ? `أمس · ${wd} ${date}` : t ? `${wd} ${date}` : 'بلا تاريخ';
+};
+function libGroups(books, old) {                 /* books مرتبة أصلًا حسب تاريخ الإضافة */
+  const map = new Map();
+  for (const b of books) {
+    const m = b.batch ? null : b.name.match(/^(.*) - \d+ \((?:من )?صفحة [^)]*\)$/);        /* أجزاء أُضيفت قبل هذا التحديث */
+    const day = new Date(b.created || 0).toDateString();
+    const key = b.batch ? 'b:' + b.batch.id : m ? `n:${m[1]}:${day}` : 'd:' + day;
+    if (!map.has(key)) map.set(key, {books: [], part: b.batch ? b.batch.name : m ? m[1] : null, at: b.created});
+    map.get(key).books.push(b);
+  }
+  if (!old) for (const g of map.values()) if (g.part != null) g.books.reverse();    /* الأجزاء دائمًا 1 ثم 2 ثم 3 */
+  return [...map.values()];
+}
+function secHead(g) {
+  const h = document.createElement('div'); h.className = 'sec';
+  h.innerHTML = '<div class="t"><b></b><small></small></div><button></button>';
+  h.querySelector('b').textContent = g.part != null ? `✂ أجزاء «${g.part}»` : dayName(g.at);
+  h.querySelector('small').textContent = (g.part != null ? dayName(g.at) + ' · ' : '') + `العدد ${g.books.length}`;
+  const btn = h.querySelector('button'); h.ids = g.books.map(b => b.id); btn.textContent = '○ تحديد الكل';
+  btn.onclick = () => libPick(h.ids, !h.ids.every(id => libSel.has(id)));
+  return h;
+}
+function libPick(ids, on) {
+  for (const id of ids) on ? libSel.add(id) : libSel.delete(id);
+  for (const c of document.querySelectorAll('#grid .card')) c.classList.toggle('sel', libSel.has(c.dataset.id));
+  for (const h of document.querySelectorAll('#grid .sec')) { const all = h.ids.every(id => libSel.has(id)), b = h.querySelector('button'); b.textContent = all ? '● إلغاء التحديد' : '○ تحديد الكل'; b.classList.toggle('on', all); }
+  $('#grid').classList.toggle('selecting', libSel.size > 0); libBar();
+}
+function libBar() {
+  let bar = $('#libBar');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'libBar'; bar.innerHTML = '<button class="btn danger"></button><button class="btn ghost">إلغاء</button>'; $('#lib').append(bar);
+    const [del, no] = bar.children;
+    no.onclick = () => libPick([...libSel], false);
+    del.onclick = async () => {
+      const ids = [...libSel];
+      if (!await ask({title: 'حذف المحدد؟', msg: `سيُحذف ${ids.length} مع كل ملاحظاتك عليها نهائيًا.`, ok: 'حذف', danger: true})) return;
+      for (const id of ids) { await dbDel('meta', id); await dbDel('files', id); await dbDel('ann', id); await dropParts(id); }
+      await showLibrary(); toast(`حُذف ${ids.length} ✓`);
+    };
+  }
+  bar.classList.toggle('hidden', !libSel.size); bar.firstChild.textContent = `🗑 حذف المحدد (${libSel.size})`;
+  if (!libSel.size) $('#grid').classList.remove('selecting');
+}
+
 /* علامتا البطاقة: «فُتح» لهذه الجلسة (تُمسح بإغلاق البرنامج)، و«مكرر» للمتشابه */
 const opens = () => { try { return JSON.parse(sessionStorage.getItem('pdfy-opens') || '{}'); } catch (e) { return {}; } };
 const countOpen = id => { const o = opens(); o[id] = (o[id] || 0) + 1; try { sessionStorage.setItem('pdfy-opens', JSON.stringify(o)); } catch (e) {} };
@@ -1051,7 +1113,7 @@ async function markCards(books) {
   for (const g of group(b => b.name.trim().replace(/\s+/g, ' '))) for (const b of g) if (!same.has(b.id)) tag(b.id, 'tDup', 'مكرر');
 }
 
-async function importFiles(files) {
+async function importFiles(files, batch) {
   const list = [...files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
   if (!list.length) { toast('اختر ملف PDF'); return; }
   for (const f of list) {
@@ -1064,7 +1126,7 @@ async function importFiles(files) {
       const id = uid();
       await dbPut('files', f, id); await dbPut('ann', {}, id);
       await dbPut('meta', {id, name: f.name.replace(/\.pdf$/i, ''), pages: doc.numPages, cover: cv.toDataURL('image/jpeg', .72),
-        created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false});
+        created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(batch ? {batch} : {})});
       task.destroy();
       toast('تمت الإضافة ✓');
     } catch (e) { console.error(e); toast('تعذّر فتح هذا الملف'); }
@@ -3639,7 +3701,8 @@ function renderSaved(items, id, kept) {
   mk('احفظ الكل في الهاتف', 'btn sec', async () => { for (const it of items) { saveFile(new File([it.f], it.nm, {type: 'application/pdf'})); await new Promise(r => setTimeout(r, 700)); } msg.textContent = 'حُفظت الأجزاء في التنزيلات.'; });
   mk('احفظ الكل في التطبيق', 'btn sec', async b => {          /* كل جزء كتاب مستقل في الصفحة الأولى */
     b.disabled = true; const files = items.map(it => new File([it.f], it.nm, {type: 'application/pdf'}));
-    $('#expClose').click(); await closeBook(); await importFiles(files);
+    const batch = {id: uid(), name: S.book.name};
+    $('#expClose').click(); await closeBook(); await importFiles(files, batch);
     toast(`أُضيفت ${files.length} أجزاء إلى الصفحة الأولى ✓`, 4000);
   });
   mk('حذف الأجزاء', 'btn ghost', async b => { if (b.textContent === 'حذف الأجزاء') { b.textContent = 'اضغط مرة أخرى للحذف'; return; } await dropParts(id); box.innerHTML = ''; });
