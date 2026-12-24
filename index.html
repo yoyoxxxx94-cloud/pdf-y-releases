@@ -283,6 +283,21 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #modeBtn{font-weight:900;font-size:19px;min-width:38px;height:38px;border-radius:12px;background:#0f766e;color:#fff;direction:ltr}
 #wSend{display:none}#viewer.w #wSend{display:flex}
 #viewer.w #recBtn,#viewer.w #mvBtn,#viewer.w #fixBtn,#viewer.w #ptrBtn,#viewer.w #curBtn,#viewer.w #redoBtn,#viewer.w #menuBtn{display:none!important}
+#viewer.e #wSend{display:flex}
+#viewer.e #recBtn,#viewer.e #selBtn,#viewer.e #mvBtn,#viewer.e #fixBtn,#viewer.e #ptrBtn,#viewer.e #curBtn,#viewer.e #redoBtn,#viewer.e #menuBtn{display:none!important}
+#viewer.e #modeBtn{background:#16a34a!important}
+#toolRow .tb.live{background:#fde2df;color:#b91c1c}
+#ePop{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 120px));background:#0f172a;color:#fff;border-radius:16px;padding:12px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
+#ePop .ex{position:absolute;top:4px;right:8px;background:none;color:#94a3b8;font-size:16px}
+#ePop .ew{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:20px;font-weight:700}
+#ePop .ew span{text-align:left;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
+#ePop .ear{font-size:22px;margin-top:8px;line-height:1.7;max-height:30vh;overflow:auto}
+#ePop .et{margin:4px 0 10px;font-weight:700}
+#ePop .eb{background:#16a34a;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:800;flex:none}
+#ePop .eb.red{background:#b91c1c}#ePop .er{display:flex;gap:8px;justify-content:center;margin-top:10px}#ePop audio{width:100%}
+#eRec{position:fixed;left:50%;transform:translateX(-50%);top:58px;z-index:50;background:#b91c1c;color:#fff;border-radius:20px;padding:9px 16px;font-weight:800;font-size:14px;white-space:nowrap}
+.etag{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:3}
+.etag button{background:#f0fdf4;color:#166534;border:1px solid #86efac;border-radius:12px;font-size:11px;font-weight:800;padding:3px 9px}
 #sigDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:56;padding:16px}#sigDlg.hidden{display:none}
 #sigDlg .box{background:#fff;border-radius:18px;padding:16px;width:min(420px,100%);max-height:94vh;overflow:auto}#sigDlg h3{margin:0 0 6px;font-size:18px}#sigDlg p{margin:0 0 8px;color:var(--mut);font-size:13.5px}
 #sigPad{width:100%;aspect-ratio:32/15;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff;margin-bottom:10px}#sigDlg .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -358,7 +373,8 @@ body.focus #focusBtn{display:block}
   #viewer #backBtn{top:6px;right:54px}
   #viewer #menuBtn{top:6px;left:54px}
   #viewer #top #rotBtn{top:6px;left:100px;color:#0f766e}
-  #viewer #top #modeBtn{top:6px;left:146px;font-size:19px;background:#0f766e;color:#fff}
+  /* زر W/Y في رأس العمود الأيسر، فلا يطفو فوق الكلام */
+  #viewer #top #modeBtn{top:3px;left:4px;width:40px;min-width:40px;height:36px;box-shadow:none;font-size:19px;background:#0f766e;color:#fff;z-index:2}
   #viewer .pgbox{left:54px;bottom:6px;display:flex;align-items:center;gap:2px;direction:ltr;padding:0 2px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:12px}
   #viewer #top .pgbox .ib{width:30px;height:32px;box-shadow:none}
   #viewer .pgbox input{width:40px;height:28px}
@@ -368,7 +384,7 @@ body.focus #focusBtn{display:block}
   #viewer #tools{position:absolute;left:0;right:0;bottom:0;height:0;padding:0;border:0;display:block;z-index:15}
   #viewer #tools .row{position:absolute;bottom:0;height:100vh;width:48px;flex-direction:column;flex-wrap:nowrap;justify-content:space-evenly;gap:0;padding:2px 0;margin:0;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.12)}
   #viewer #tools #toolRow{right:0;width:48px}
-  #viewer #tools .row:not(#toolRow){left:0}
+  #viewer #tools .row:not(#toolRow){left:0;height:calc(100vh - 42px)}
   #viewer #tools .row .tb,#viewer #tools .row .ib{flex:1 1 0;width:40px;min-width:40px;min-height:0;max-height:36px;padding:0}
   #viewer #tools .sep,#viewer #tools .tb span{display:none}
 
@@ -457,7 +473,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=22</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=23</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -518,6 +534,8 @@ body.focus #focusBtn{display:block}
 </div>
 
 <button id="focusBtn" title="إظهار الأزرار">☰</button>
+<div id="ePop" class="hidden"></div>
+<button id="eRec" class="hidden"></button>
 <div id="recBar" class="hidden"></div>
 <div id="rpDlg" class="hidden"><div class="box"><h3 id="rpTitle"></h3><video id="rpVid" controls playsinline></video><div id="rpMsg"></div>
   <div class="btns"><button class="btn" id="rpShare">إرسال</button><button class="btn" id="rpSave">حفظ على الجهاز</button><button class="btn danger" id="rpDel">🗑 حذف</button><button class="btn ghost" id="rpClose">إغلاق</button></div></div></div>
@@ -968,6 +986,10 @@ function ask({title, msg = '', input = null, ok = 'موافق', danger = false})
   });
 }
 const IC = {
+  pencil: '<path d="M4 20l1.200-4.800L16 4.400a2 2 0 0 1 2.800 0l.800.800a2 2 0 0 1 0 2.800L8.800 18.800z"/><path d="M14 6.500l3.500 3.500"/><path d="M5.200 15.200l3.600 3.600"/>',
+  tr: '<path d="M3 6h9M7.500 4v2M10.500 6c-.800 4-3.500 7-7 8.500M5 9c1 2.500 3 4.300 6 5.500"/><path d="M12.500 20l4-10 4 10M14 16.500h5"/>',
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 8h10"/><path d="M7 13h10M7 17h10" stroke-dasharray="2 2"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V3.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 4.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 8.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L8 15"/>',
   lens: '<circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="7.5" y1="10" x2="12.5" y2="10"/><line x1="10" y1="7.5" x2="10" y2="12.5"/>',
   pen: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
@@ -1018,7 +1040,7 @@ async function showLibrary() {
     const rn = document.createElement('button'); rn.title = 'إعادة تسمية'; rn.innerHTML = icon('pen');
     rn.onclick = async e => { e.stopPropagation(); const n = await ask({title: 'اسم الكتاب', input: b.name, ok: 'حفظ'}); if (n && n.trim()) { b.name = n.trim(); await dbPut('meta', b); showLibrary(); } };
     const dl = document.createElement('button'); dl.title = 'حذف'; dl.innerHTML = icon('trash');
-    dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { tearSound(); await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); showLibrary(); } };
+    dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { tearSound(); await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); await eAudDrop(b.id); showLibrary(); } };
     acts.append(rn, dl);
     { let tm = null, sx = 0, sy = 0; const clr = () => { clearTimeout(tm); tm = null; };
       c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); if (libSel.size) return; tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} dl.onclick({stopPropagation() {}}); }, 550); });
@@ -1091,7 +1113,7 @@ function libBar() {
       const ids = [...libSel];
       if (!await ask({title: 'حذف المحدد؟', msg: `سيُحذف ${ids.length} مع كل ملاحظاتك عليها نهائيًا.`, ok: 'حذف', danger: true})) return;
       tearSound();
-      for (const id of ids) { await dbDel('meta', id); await dbDel('files', id); await dbDel('ann', id); await dropParts(id); }
+      for (const id of ids) { await dbDel('meta', id); await dbDel('files', id); await dbDel('ann', id); await dropParts(id); await eAudDrop(id); }
       await showLibrary(); toast(`حُذف ${ids.length} ✓`);
     };
   }
@@ -1898,7 +1920,8 @@ async function openBook(id) {
     else { const blob = await dbGet('files', id);
       let ok = false;
       if (blob.size > 8e6) { try { S.url = URL.createObjectURL(blob); S.task = pdfjsLib.getDocument({url: S.url, disableAutoFetch: true, disableStream: false}); S.doc = await S.task.promise; ok = true; } catch (e) { try { S.task?.destroy(); } catch (_) {} if (S.url) URL.revokeObjectURL(S.url); S.url = null; } }
-      if (!ok) { S.task = pdfjsLib.getDocument({data: new Uint8Array(await blob.arrayBuffer())}); S.doc = await S.task.promise; } }
+      if (!ok) { S.task = pdfjsLib.getDocument({data: new Uint8Array(await blob.arrayBuffer())}); S.doc = await S.task.promise; }
+      S.real = S.doc; S.doc = eDoc(S.real, meta); }
     S.book = meta; meta.opened = Date.now();
     S.zoom = Math.max(1, meta.zoom || 1); S.horiz = !!meta.horiz; S.cur = Math.min(meta.lastPage || 0, S.doc.numPages - 1);
     S.undo = []; S.redo = [];
@@ -1909,8 +1932,8 @@ async function openBook(id) {
     for (let i = 0; i < S.doc.numPages; i++) makePage(i, v.width, v.height);
     S.io?.disconnect();
     S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
-    applyMode(!isSheet(meta)); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
-    toast('', 1);
+    applyMode(isSheet(meta) ? 'y' : meta.mode === 'e' ? 'e' : 'w'); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
+    toast('', 1); eBadges();
   } catch (e) { console.error(e); toast('تعذّر فتح الكتاب'); showLibrary(); }
 }
 
@@ -1918,10 +1941,10 @@ async function closeBook() {
   if (LENS.on) lensClose(false);
   if (REC.on) recStop(); REC.armed = false; renderRecBar();
   if (S.focus) setFocus(false);
-  setTool('hand'); $('#sigDlg').classList.add('hidden');       /* حتى لا يبقى شريط العنصر المحدّد ظاهرًا في المكتبة */
+  eRecStop(); setTool('hand'); $('#sigDlg').classList.add('hidden');       /* حتى لا يبقى شريط العنصر المحدّد ظاهرًا في المكتبة */
   finishText(); await saveNow(); await saveMeta();
   S.io?.disconnect(); for (const P of S.pages) P.task?.cancel();
-  S.task?.destroy(); S.task = null; if (S.url) { URL.revokeObjectURL(S.url); S.url = null; } S.doc = null; S.book = null; S.pages = []; pagesEl.innerHTML = '';
+  S.task?.destroy(); S.task = null; if (S.url) { URL.revokeObjectURL(S.url); S.url = null; } S.real = null; S.doc = null; S.book = null; S.pages = []; pagesEl.innerHTML = '';
   $('#menu').classList.add('hidden');
   showLibrary();
 }
@@ -2505,6 +2528,7 @@ function drawInk(i) {
   }
   if (S.marq && S.marq.i === i) { const m = S.marq, u = g.d / sc; x.save(); x.globalAlpha = 1; x.fillStyle = 'rgba(15,118,110,.08)'; x.strokeStyle = '#0f766e'; x.lineWidth = 1.4 * u; x.setLineDash([5 * u, 4 * u]); x.fillRect(Math.min(m.x0, m.x1), Math.min(m.y0, m.y1), Math.abs(m.x1 - m.x0), Math.abs(m.y1 - m.y0)); x.strokeRect(Math.min(m.x0, m.x1), Math.min(m.y0, m.y1), Math.abs(m.x1 - m.x0), Math.abs(m.y1 - m.y0)); x.restore(); }
   if (S.live && S.live.i === i) drawItem(x, S.live.item);
+  if (S.esel && S.esel.i === i) { x.save(); x.globalAlpha = 1; x.fillStyle = S.esel.mode === 'tr' ? 'rgba(250,204,21,.42)' : 'rgba(22,163,74,.22)'; for (const r of S.esel.rects) x.fillRect(...r); x.restore(); }
   if (P.sb) { clearTimeout(P.bt); P.bt = setTimeout(() => drawBaseInk(i), 160); }
   if (S.ecur && S.ecur.i === i) { x.save(); x.globalAlpha = 1; x.strokeStyle = '#444'; x.lineWidth = 1.5 / sc; x.beginPath(); x.arc(S.ecur.x, S.ecur.y, S.ecur.r, 0, 6.2832); x.stroke(); x.restore(); }
 }
@@ -2593,10 +2617,10 @@ const zf = () => 1 / Math.max(1, S.zoom);   // كلما كبّرتَ صار ال
 function sizeFor(tool) { const n = S.size + 3;   // الرقم 1 يساوي ما كان سابقًا 4
   if (tool === 'text') return S.tsize; return +(({pen: 1.1, ul: .9, hl: 5}[tool] * n) * zf()).toFixed(3); }
 const ER_R = [3.5, 9, 18], ER_N = ['صغير', 'متوسط', 'كبير'];
-const W_SIZED = new Set(['pen', 'ul', 'hl', 'eraser']), W_PEN = [1, 3, 7];
+const W_SIZED = new Set(['pen', 'pencil', 'ul', 'hl', 'eraser']), W_PEN = [1, 3, 7];
 const erPx = () => ER_R[S.er];   // نصف قطر الممحاة بالبكسل على الشاشة، ثابت مهما كبّرت أو صغّرت
 function applyToolClass() { scroller.classList.toggle('drawing', S.tool !== 'hand'); scroller.classList.toggle('penonly', S.penOnly); scroller.classList.toggle('cpt', S.tool === 'copy'); }
-function setTool(t) { setTimeout(fpUpdate, 0); finishText(); S.recent = null; if (t !== 'ptr') { try { ptrHide(); } catch (e) {} } if (S.mv && t !== 'move') { const o = S.mv.i; S.mv = null; requestDraw(o); } const old = S.sel; S.sel = null; if (old) requestDraw(old.i); const oi = S.inkSel; S.inkSel = null; S.marq = null; if (oi) requestDraw(oi.i); S.tool = t; if (t === 'lens') S.wOff = false; applyToolClass(); buildTools(); updateTxtBar(); updateObjBar(); try { wheelShow(); } catch (e) {} }
+function setTool(t) { setTimeout(fpUpdate, 0); eClose(); finishText(); S.recent = null; if (t !== 'ptr') { try { ptrHide(); } catch (e) {} } if (S.mv && t !== 'move') { const o = S.mv.i; S.mv = null; requestDraw(o); } const old = S.sel; S.sel = null; if (old) requestDraw(old.i); const oi = S.inkSel; S.inkSel = null; S.marq = null; if (oi) requestDraw(oi.i); S.tool = t; if (t === 'lens') S.wOff = false; applyToolClass(); buildTools(); updateTxtBar(); updateObjBar(); try { wheelShow(); } catch (e) {} }
 $('#ptrBtn').onclick = () => { if (S.tool !== 'ptr') { S.ptrMode = 'arrow'; setTool('ptr'); } else if (S.ptrMode !== 'hl') { S.ptrMode = 'hl'; ptrHide(); buildTools(); toast('تظليل الكتابة: اسحب إصبعك على الكلمة'); } else { S.ptrMode = 'arrow'; setTool('hand'); } };
 $('#mvBtn').onclick = () => { if (S.tool !== 'move') { setTool('move'); } else setTool('hand'); };
 $('#fixBtn').onclick = () => { setTool('hand'); };
@@ -2604,22 +2628,238 @@ $('#selBtn').onclick = () => { if (S.tool !== 'select') { setTool('select'); if 
 /* W (وليد): المبسط وهو ما تُفتح عليه كل ملفات PDF والصور. Y (يحيى): الوضع العام كما هو. الدفاتر وأوراق الاختبار على Y دائمًا. */
 const W_TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['ul', 'خط'], ['hl', 'تظليل'], ['text', 'كتابة'], ['sign', 'توقيع'], ['eraser', 'ممحاة']];
 const SIG_ICON = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 17c3-1 6-9 8.500-9s-2 10 .500 10 3-5 4.500-5 1 3 4.500 2"/><path d="M3 21h18"/></svg>';
-function applyMode(w) {
-  S.w = w; $('#viewer').classList.toggle('w', w);
-  const m = $('#modeBtn'); m.textContent = w ? 'W' : 'Y'; m.style.display = isSheet(S.book) ? 'none' : '';
+function applyMode(md) {
+  S.w = md === 'w'; S.e = md === 'e'; $('#viewer').classList.toggle('w', S.w); $('#viewer').classList.toggle('e', S.e);
+  const m = $('#modeBtn'); m.textContent = md.toUpperCase(); m.style.display = isSheet(S.book) ? 'none' : '';
 }
 $('#modeBtn').onclick = () => {
   if (LENS.on) lensClose(false); if (REC.on) { toast('أوقف التسجيل أولًا'); return; }
   finishText(); $('#menu').classList.add('hidden'); $('#shapePop').classList.add('hidden'); S.drawKind = null;
-  applyMode(!S.w); setTool('hand'); layout(true); toast(S.w ? 'W — المبسط' : 'Y — العام');
+  eRecStop(); const md = S.w ? 'y' : S.e ? 'w' : 'e';
+  S.book.mode = md === 'e' ? 'e' : undefined; dbPut('meta', S.book);      /* الكتاب الذي تضعه على E يفتح عليها */
+  applyMode(md); setTool('hand'); layout(true); eBadges(); toast({w: 'W — المبسط', y: 'Y — العام', e: 'E — الإنجليزي'}[md]);
 };
 $('#wSend').onclick = () => shareWhole();
+$('#eRec').onclick = () => eRecStop();
 /* لمس توقيع موضوع سابقًا يحدّده من جديد لتحريكه أو تكبيره أو حذفه */
 $('#pages').addEventListener('click', e => {
   if (!S.w || S.tool !== 'hand') return; const el = e.target.closest('.page'); if (!el) return; const i = +el.dataset.i, r = el.getBoundingClientRect();
   const it = findShape(i, {x: (e.clientX - r.left) / S.scale, y: (e.clientY - r.top) / S.scale}); if (!it || it.t !== 'img') return;
   setTool('shape'); S.sel = {i, item: it}; requestDraw(i); updateObjBar();
 });
+
+/* ===== وضع E (الإنجليزي): رصاص، ترجمة ونطق، ورقة شرح مسطرة، وتسجيل صوتي لكل صفحة ===== */
+const E_TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['pencil', 'رصاص'], ['ul', 'خط'], ['eraser', 'ممحاة'], ['tr', 'ترجمة'], ['sheet', 'شرح'], ['mic', 'تسجيل']];
+const PENCIL = '#6b7280', E_M = 18, E_AUD = 'e-audio';
+
+/* ورقة الشرح صفحة إضافية بعد صفحتها الأصلية؛ الملف الأصلي لا يتغير */
+function eMap(meta, n) {
+  const m = [];
+  for (let r = 1; r <= n; r++) { m.push({r}); for (const s of meta.sheets || []) if (s.r === r) m.push({r, s}); }
+  return m;
+}
+function eDoc(real, meta) {
+  if (!meta.sheets || !meta.sheets.length) return real;
+  const map = eMap(meta, real.numPages);
+  return {numPages: map.length, async getPage(n) {
+    const e = map[n - 1], pg = await real.getPage(e.r);
+    if (!e.s) return pg;
+    const v1 = pg.getViewport({scale: 1});
+    return {
+      getViewport: ({scale}) => ({width: v1.width * scale, height: v1.height * scale, scale}),
+      getTextContent: async () => ({items: []}),
+      render({canvasContext: x, viewport, transform}) {
+        const sc = viewport.scale, t = transform || [1, 0, 0, 1, 0, 0], W = v1.width, H = v1.height, bh = e.s.y1 - e.s.y0;
+        const tc = document.createElement('canvas'); tc.width = x.canvas.width; tc.height = Math.max(1, Math.ceil(bh * sc));
+        const task = pg.render({canvasContext: tc.getContext('2d'), viewport: pg.getViewport({scale: sc}), transform: [1, 0, 0, 1, t[4], -e.s.y0 * sc]});
+        const promise = task.promise.then(() => {
+          x.save(); x.setTransform(...t); x.fillStyle = '#fff'; x.fillRect(0, 0, W * sc, H * sc); x.drawImage(tc, -t[4], E_M * sc); tc.width = tc.height = 0;
+          x.scale(sc, sc);
+          const top = E_M + bh + 8;
+          x.fillStyle = '#16a34a'; x.fillRect(0, top, W, 2);
+          x.font = `700 13px ${FONT}`; x.direction = 'rtl'; x.textAlign = 'right'; x.fillText('الشرح', W - 14, top + 18);
+          x.fillStyle = '#b6cbe8'; for (let y = top + 48; y < H - 14; y += 28) x.fillRect(0, y, W, .9);
+          x.restore();
+        });
+        return {promise, cancel: () => task.cancel()};
+      }
+    };
+  }};
+}
+const eEntry = i => S.book && S.real ? eMap(S.book, S.real.numPages)[i] : null;
+
+/* كلمات الصفحة ومواضعها من نص الـPDF نفسه */
+async function eWords(i) {
+  const e = eEntry(i); if (!e || !S.real) return [];
+  const pg = await S.real.getPage(e.r); if (!pg.getTextContent) return [];
+  const tc = await pg.getTextContent(), vp = pg.getViewport({scale: 1}), lines = [], all = [];
+  mctx.font = '100px sans-serif';
+  for (const it of tc.items) {
+    if (!it.str || !it.str.trim()) continue;
+    const [px, py] = vp.convertToViewportPoint(it.transform[4], it.transform[5]), h = Math.abs(it.height) || Math.hypot(it.transform[2], it.transform[3]) || 10;
+    const full = mctx.measureText(it.str).width || 1, k = it.width / full;
+    for (const m of it.str.matchAll(/\S+/g)) all.push({t: m[0], x: px + mctx.measureText(it.str.slice(0, m.index)).width * k, w: mctx.measureText(m[0]).width * k, y: py - h, h: h * 1.25, by: py});
+  }
+  all.sort((a, b) => a.by - b.by);
+  for (const w of all) { const L = lines[lines.length - 1]; if (L && Math.abs(L.by - w.by) < Math.max(L.h, w.h) * .5) L.a.push(w); else lines.push({by: w.by, h: w.h, a: [w]}); }
+  let out = []; lines.forEach((L, n) => { L.a.sort((a, b) => a.x - b.x); L.a.forEach(w => { w.line = n; out.push(w); }); });
+  if (e.s) out = out.filter(w => w.by > e.s.y0 && w.by <= e.s.y1 + 1).map(w => ({...w, y: w.y - e.s.y0 + E_M, by: w.by - e.s.y0 + E_M}));
+  return out;
+}
+function ePick(words, a, b, wholeLines) {
+  const near = p => { let best = -1, d = 1e9; words.forEach((w, k) => { const dx = Math.max(w.x - p.x, 0, p.x - w.x - w.w), dy = Math.max(w.y - p.y, 0, p.y - w.y - w.h), v = dx + dy * 4; if (v < d) { d = v; best = k; } }); return d < 80 ? best : -1; };
+  let i = near(a), j = near(b); if (i < 0 && j < 0) return []; if (i < 0) i = j; if (j < 0) j = i; if (i > j) [i, j] = [j, i];
+  if (wholeLines) { const l0 = words[i].line, l1 = words[j].line; return words.filter(w => w.line >= l0 && w.line <= l1); }
+  return words.slice(i, j + 1);
+}
+function eClose() { const s = S.esel; S.esel = null; $('#ePop').classList.add('hidden'); if (s && S.pages[s.i]) requestDraw(s.i); }
+function ePopShow(html) { const p = $('#ePop'); p.innerHTML = '<button class="ex" data-x>✕</button>' + html; p.classList.remove('hidden'); p.querySelector('[data-x]').onclick = eClose; p.style.bottom = (innerHeight - (scroller.getBoundingClientRect().bottom) + 8) + 'px'; return p; }
+function eDown(e, cv, i, pt) {
+  eClose();
+  const mode = S.tool, sel = S.esel = {i, mode, a: pt, b: pt, words: [], rects: []};
+  let words = null; const P = S.pages[i];
+  const upd = () => {
+    if (S.esel !== sel) return;
+    sel.words = words ? ePick(words, sel.a, sel.b, mode === 'sheet') : [];
+    sel.rects = sel.words.length ? sel.words.map(w => [w.x, w.y, w.w, w.h]) : (mode === 'sheet' ? [[0, Math.min(sel.a.y, sel.b.y), P.w, Math.abs(sel.b.y - sel.a.y)]] : []);
+    requestDraw(i);
+  };
+  const ready = eWords(i).then(w => { words = w; upd(); }).catch(x => { console.error(x); words = []; });
+  cv.setPointerCapture(e.pointerId);
+  cv.onpointermove = ev => { if (ev.pointerId !== e.pointerId) return; sel.b = toPage(ev, P); upd(); };
+  cv.onpointerup = cv.onpointercancel = async ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    cv.onpointermove = cv.onpointerup = cv.onpointercancel = null;
+    if (ev.type === 'pointercancel') { eClose(); return; }
+    await ready; if (S.esel !== sel) return; upd();
+    if (mode === 'tr') {
+      if (!sel.words.length) { eClose(); toast(words.length ? 'المس الكلمة نفسها' : 'هذه صفحة مصورة، لا يمكن قراءة كلماتها'); return; }
+      eTranslate(sel.words.map(w => w.t).join(' '));
+    } else {
+      if (eEntry(i).s) { eClose(); toast('هذه ورقة شرح، حدد من صفحة الكتاب'); return; }
+      const r = sel.rects; if (!r.length) { eClose(); return; }
+      const y0 = Math.max(0, Math.min(...r.map(q => q[1])) - 4), y1 = Math.min(P.h, Math.max(...r.map(q => q[1] + q[3])) + 4);
+      if (y1 - y0 < 8) { eClose(); toast('اسحب على الأسطر التي تريدها'); return; }
+      if (y1 - y0 > P.h * .6) { eClose(); toast('الأسطر كثيرة، حدد أقل ليبقى مكان للشرح'); return; }
+      const n = new Set(sel.words.map(w => w.line)).size;
+      const p = ePopShow(`<div class="et">${n ? 'حددت ' + n + (n > 2 && n < 11 ? ' أسطر' : ' سطرًا') : 'حددت جزءًا من الصفحة'}</div><button class="eb" data-go>اعمل ورقة شرح</button>`);
+      p.querySelector('[data-go]').onclick = () => { eClose(); eAddSheet(i, y0, y1); };
+    }
+  };
+}
+async function eTranslate(text) {
+  let q = text.replace(/\s+/g, ' ').trim(); q = q.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || q;
+  if (q.length > 450) { toast('النص طويل، حدد كلمات أقل'); return; }
+  const p = ePopShow(`<div class="ew"><span dir="ltr"></span><button class="eb" data-say>🔊 استمع</button></div><div class="ear">جارٍ الترجمة…</div>`);
+  p.querySelector('.ew span').textContent = q; p.querySelector('[data-say]').onclick = () => eSpeak(q);
+  const out = p.querySelector('.ear'), key = q.toLowerCase(); let memo = {};
+  try { memo = JSON.parse(localStorage.getItem('muallim-tr') || '{}'); } catch (e) {}
+  if (memo[key]) { out.textContent = memo[key]; return; }
+  try {
+    const c = new AbortController(), tm = setTimeout(() => c.abort(), 9000);
+    const j = await (await fetch('https://api.mymemory.translated.net/get?langpair=en|ar&q=' + encodeURIComponent(q), {signal: c.signal})).json(); clearTimeout(tm);
+    const t = j && j.responseData && j.responseData.translatedText;
+    if (+j.responseStatus !== 200 || !t || /MYMEMORY WARNING/i.test(t)) { out.textContent = 'خدمة الترجمة لم تستجب، ربما انتهى حد اليوم'; return; }
+    out.textContent = t; memo[key] = t; const ks = Object.keys(memo); if (ks.length > 500) delete memo[ks[0]]; try { localStorage.setItem('muallim-tr', JSON.stringify(memo)); } catch (e) {}
+  } catch (e) { out.textContent = 'الترجمة تحتاج إنترنت'; }
+}
+function eSpeak(t) {
+  if (!window.speechSynthesis) { toast('النطق غير متاح على هذا المتصفح'); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u);
+}
+
+/* إعادة بناء الصفحات بعد إضافة ورقة شرح أو حذفها */
+async function eRebuild(cur) {
+  S.io?.disconnect(); for (const P of S.pages) { clearTimeout(P.rt); clearTimeout(P.bt); P.task?.cancel(); }
+  S.undo = []; S.redo = []; S.sel = null; S.inkSel = null; S.recent = null; S.esel = null;
+  S.doc = eDoc(S.real, S.book);
+  const v = (await S.real.getPage(1)).getViewport({scale: 1});
+  S.gen++; pagesEl.innerHTML = ''; S.pages = []; S.visible.clear(); S.pick = new Set();
+  for (let i = 0; i < S.doc.numPages; i++) makePage(i, v.width, v.height);
+  S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
+  $('#pgTot').textContent = '/ ' + S.doc.numPages; $('#pgIn').max = S.doc.numPages;
+  S.cur = cur; layout(false); scrollToPage(cur); updateUndoUI(); eBadges();
+  S.book.view = null; S.book.lastPage = cur; await dbPut('meta', S.book);
+}
+function eShift(from, by) { const o = {}; for (const k in S.ann) { const n = +k; o[n >= from ? n + by : n] = S.ann[k]; } S.ann = o; }
+async function eAddSheet(i, y0, y1) {
+  finishText(); await saveNow();
+  const e = eEntry(i), k = i + 1 + (S.book.sheets || []).filter(s => s.r === e.r).length;
+  eShift(k, 1);
+  const inside = it => (it.p && ['pen', 'ul', 'hl'].includes(it.t)) ? it.p.every(q => q[1] >= y0 - 3 && q[1] <= y1 + 6) : (it.t === 'text' && it.y >= y0 && it.y <= y1);
+  S.ann[k] = (S.ann[i] || []).filter(inside).map(it => { const c = structuredClone(it), d = E_M - y0; if (c.p) c.p = c.p.map(q => [q[0], round1(q[1] + d)]); else c.y = round1(c.y + d); return c; });
+  (S.book.sheets ||= []).push({id: uid(), r: e.r, y0: round1(y0), y1: round1(y1)});
+  await dbPut('ann', S.ann, S.book.id); await eRebuild(k); setTool('pen'); toast('اكتب شرحك على السطور');
+}
+async function eDelSheet(i) {
+  const e = eEntry(i); if (!e || !e.s) return;
+  if (!await ask({title: 'حذف ورقة الشرح؟', msg: 'تُحذف الورقة وما كتبته عليها. صفحة الكتاب تبقى كما هي.', ok: 'حذف', danger: true})) return;
+  finishText(); await saveNow(); tearSound();
+  await eAudDel(e.s.id);
+  delete S.ann[i]; eShift(i + 1, -1); S.book.sheets = S.book.sheets.filter(s => s.id !== e.s.id);
+  await dbPut('ann', S.ann, S.book.id); await eRebuild(Math.max(0, i - 1));
+}
+
+/* التسجيل الصوتي: ملف صوت لكل صفحة، يُحفظ داخل البرنامج */
+const EREC = {mr: null, key: '', t0: 0, tm: 0, player: null};
+const eKey = i => { const e = eEntry(i); return e ? (e.s ? e.s.id : 'p' + e.r) : ''; };
+const eUrl = (id, k) => `./__eaudio/${encodeURIComponent(id)}/${k}`;
+async function eAudGet(k) { try { const r = await (await caches.open(E_AUD)).match(eUrl(S.book.id, k)); return r ? await r.blob() : null; } catch (e) { return null; } }
+async function eAudDel(k) { try { await (await caches.open(E_AUD)).delete(eUrl(S.book.id, k)); } catch (e) {} }
+async function eAudDrop(id) { try { const c = await caches.open(E_AUD), pre = `/__eaudio/${encodeURIComponent(id)}/`; for (const r of await c.keys()) if (r.url.includes(pre)) await c.delete(r); } catch (e) {} }
+async function eBadges() {
+  if (!S.book || isSheet(S.book) || !S.real) return;
+  for (let i = 0; i < S.pages.length; i++) {
+    const P = S.pages[i]; if (!P) return; P.el.querySelectorAll('.etag').forEach(x => x.remove());
+    const e = eEntry(i), has = S.book.hasAud && await eAudGet(eKey(i)); if (S.pages[i] !== P) return;
+    if (!e.s && !has) continue;
+    const box = document.createElement('div'); box.className = 'etag'; box.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
+    if (has) { const b = document.createElement('button'); b.textContent = '🎧 الصوت'; b.onclick = ev => { ev.stopPropagation(); eAudPanel(i); }; box.append(b); }
+    if (e.s) { const b = document.createElement('button'); b.textContent = '✕ حذف ورقة الشرح'; b.onclick = ev => { ev.stopPropagation(); eDelSheet(i); }; box.append(b); }
+    P.el.append(box);
+  }
+}
+async function eAudPanel(i) {
+  const k = eKey(i), blob = await eAudGet(k); if (!blob) return;
+  const p = ePopShow(`<div class="et">صوت الصفحة ${i + 1}</div><audio controls></audio><div class="er"><button class="eb" data-new>تسجيل جديد</button><button class="eb red" data-del>حذف الصوت</button></div>`);
+  p.querySelector('audio').src = URL.createObjectURL(blob);
+  p.querySelector('[data-new]').onclick = () => { eClose(); eRecStart(i); };
+  p.querySelector('[data-del]').onclick = async () => { eClose(); tearSound(); await eAudDel(k); eBadges(); };
+}
+async function eRecStart(i) {
+  if (EREC.mr) return;
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
+  catch (e) { toast('لم أستطع تشغيل الميكروفون، اسمح به من المتصفح'); return; }
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const mr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined), chunks = [], key = eKey(i), id = S.book.id, book = S.book;
+  EREC.mr = mr; EREC.t0 = Date.now();
+  mr.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); clearInterval(EREC.tm); EREC.mr = null; $('#eRec').classList.add('hidden'); buildTools();
+    if (!chunks.length) return;
+    const type = (mr.mimeType || mime || 'audio/webm').split(';')[0];
+    try { await (await caches.open(E_AUD)).put(eUrl(id, key), new Response(new Blob(chunks, {type}), {headers: {'content-type': type}})); book.hasAud = true; await dbPut('meta', book); toast('حُفظ صوت الصفحة'); eBadges(); }
+    catch (e) { console.error(e); toast('تعذّر حفظ الصوت'); }
+  };
+  mr.start();
+  const bar = $('#eRec'), tick = () => { const s = Math.floor((Date.now() - EREC.t0) / 1000); bar.textContent = `⏹ إيقاف التسجيل — صفحة ${i + 1} — ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  tick(); EREC.tm = setInterval(tick, 500); bar.classList.remove('hidden'); buildTools();
+}
+function eRecStop() { if (EREC.mr && EREC.mr.state !== 'inactive') EREC.mr.stop(); }
+async function eMicTap() {
+  eClose(); if (EREC.mr) { eRecStop(); return; }
+  if (await eAudGet(eKey(S.cur))) eAudPanel(S.cur); else eRecStart(S.cur);
+}
+/* ملفات الصوت المرافقة للملف عند الإرسال، بأسماء فيها رقم الصفحة */
+async function eAudFiles(base) {
+  const out = []; if (!S.book || !S.book.hasAud || !S.real) return out;
+  for (let i = 0; i < S.doc.numPages; i++) {
+    const b = await eAudGet(eKey(i)); if (!b) continue;
+    const ext = /mp4/.test(b.type) ? 'm4a' : 'weba', type = ext === 'm4a' ? 'audio/mp4' : 'audio/webm';
+    out.push(new File([b], `${base} - صفحة ${i + 1}.${ext}`, {type}));
+  }
+  return out;
+}
 
 /* ----- التوقيع: يُرسم أو تُختار صورته مرة واحدة، ويُحفظ على الجهاز ----- */
 const SIG = {down: false, dirty: false};
@@ -2679,9 +2919,10 @@ function erShow() {
 }
 function buildTools() {
   const tr = $('#toolRow'); tr.innerHTML = '';
-  for (const [k, label] of (S.w ? W_TOOLS : TOOLS)) {
+  for (const [k, label] of (S.w ? W_TOOLS : S.e ? E_TOOLS : TOOLS)) {
     const b = document.createElement('button'); b.className = 'tb' + ((S.tool === k || (k === 'lens' && LENS.on)) ? ' on' : ''); b.innerHTML = (k === 'sign' ? SIG_ICON : icon(k)) + `<span>${label}</span>`; if (k === 'sign') { b.onclick = openSign; tr.append(b); continue; }
-    b.onclick = () => k === 'shape' ? shapeClick() : (k === 'lens') ? ((LENS.on || S.tool === 'lens') ? (lensClose(false), setTool('hand')) : lensStart()) : (S.tool === k && k !== 'hand') ? setTool('hand') : (setTool(k), W_SIZED.has(k) && S.w && erShow()); tr.append(b);
+    if (k === 'mic') { b.classList.toggle('live', !!EREC.mr); b.onclick = eMicTap; tr.append(b); continue; }
+    b.onclick = () => k === 'shape' ? shapeClick() : (k === 'lens') ? ((LENS.on || S.tool === 'lens') ? (lensClose(false), setTool('hand')) : lensStart()) : (S.tool === k && k !== 'hand') ? setTool('hand') : (setTool(k), W_SIZED.has(k) && (S.w || S.e) && erShow()); tr.append(b);
   }
   $('#colorBtn .swdot').style.background = S.color; $('#selBtn').classList.toggle('on', S.tool === 'select');
   $('#ptrBtn').classList.toggle('on', S.tool === 'ptr'); { const hl = S.tool === 'ptr' && S.ptrMode === 'hl', sp = $('#ptrBtn span'); sp.textContent = hl ? 'تظليل الكتابة' : 'مؤشر'; sp.style.fontSize = hl ? '9px' : ''; }
@@ -2691,8 +2932,8 @@ function buildTools() {
   ['#szMinus', '#szIn', '#szPlus', '#szChips'].forEach(q => { $(q).style.display = isE ? 'none' : ''; });
   const eo = $('#erOpts'); eo.style.display = isE ? 'flex' : 'none'; eo.innerHTML = '';
   if (isE) ER_N.forEach((n, k) => { const b = document.createElement('button'); b.className = S.er === k ? 'on' : ''; b.innerHTML = `<i style="width:${6 + k * 8}px;height:${6 + k * 8}px"></i>${n}`; b.onclick = () => { S.er = k; savePrefs(); buildTools(); }; eo.append(b); });
-  const ep = $('#erPop'), isP = W_SIZED.has(S.tool); ep.innerHTML = ''; $('#sizeBtn').style.display = (S.w && isP) ? 'none' : '';      /* في W: القلم والخط والتظليل والممحاة تعرض أحجامها مباشرة */
-  if (!(S.w && isP)) ep.classList.add('hidden');
+  const ep = $('#erPop'), isP = W_SIZED.has(S.tool); ep.innerHTML = ''; $('#sizeBtn').style.display = ((S.w || S.e) && isP) ? 'none' : '';      /* في W: القلم والخط والتظليل والممحاة تعرض أحجامها مباشرة */
+  if (!((S.w || S.e) && isP)) ep.classList.add('hidden');
   else ER_N.forEach((n, k) => {
     const b = document.createElement('button'); b.className = (isE ? S.er === k : S.size === W_PEN[k]) ? 'on' : ''; b.innerHTML = `<i style="width:${6 + k * 8}px;height:${6 + k * 8}px"></i>`; b.setAttribute('aria-label', n);
     b.onclick = () => { if (isE) S.er = k; else S.size = W_PEN[k]; savePrefs(); buildTools(); ep.classList.add('hidden'); }; ep.append(b);
@@ -2843,12 +3084,13 @@ pagesEl.addEventListener('pointerdown', e => {
   S.lastInput = performance.now();
   if (S.tool === 'hand' || S.stroke || !e.isPrimary) return;
   const cv = e.target.closest?.('canvas.ink'); if (!cv) return;
-  if (S.penOnly && e.pointerType === 'touch' && S.tool !== 'cbox') return;   /* أداة النسخ تعمل بالإصبع دائمًا */
+  if (S.penOnly && e.pointerType === 'touch' && !['cbox', 'tr', 'sheet'].includes(S.tool)) return;   /* أداة النسخ تعمل بالإصبع دائمًا */
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   const i = +cv.parentElement.dataset.i, P = S.pages[i], pt = toPage(e, P);
   e.preventDefault(); finishText();
   if (S.tool === 'lens') { lensEnter(e, i); return; }
   if (S.tool === 'cbox') { cbDown(e, cv, i, pt); return; }
+  if (S.tool === 'tr' || S.tool === 'sheet') { eDown(e, cv, i, pt); return; }
   if (S.tool === 'move') { mvDown(e, cv, i, pt); return; }
   if (S.tool === 'ptr') { ptrDown(e, cv, i); return; }
   const wt = wTextHit(i, pt); if (wt && S.inkSel) { const oi = S.inkSel; S.inkSel = null; requestDraw(oi.i); }
@@ -2909,7 +3151,8 @@ pagesEl.addEventListener('pointerdown', e => {
   const st = S.stroke = {i, id: e.pointerId, tool: S.tool, start: pt, ops: [], cv};
   if (S.tool === 'eraser') { S.ecur = {i, x: pt.x, y: pt.y, r: erPx() / S.scale}; eraseAt(i, pt, st.ops); }
   else {
-    const t = S.tool, item = {t, c: S.color, w: sizeFor(t), p: [[round1(pt.x), round1(pt.y)]]};
+    const pc = S.tool === 'pencil', t = pc ? 'pen' : S.tool, item = {t, c: pc ? PENCIL : S.color, w: pc ? +(sizeFor('pen') * .75).toFixed(3) : sizeFor(t), p: [[round1(pt.x), round1(pt.y)]]};
+    st.tool = t;
     if (t !== 'pen') item.p.push([round1(pt.x), round1(pt.y)]);
     S.live = {i, item};
   }
@@ -3741,12 +3984,14 @@ async function shareWhole() {                    /* من القائمة: الم�
     }
     toast(`${list.length} صفحة — اختر أين ترسلها`);
     const file = new File([blob], nm, {type: 'application/pdf'});
+    let files = [file]; const aud = await eAudFiles(nm.replace(/\.pdf$/i, ''));
+    if (aud.length) { const all = [file, ...aud]; if (all.length <= 10 && navigator.canShare && navigator.canShare({files: all})) files = all; else toast('أُرسل الملف وحده؛ ملفات الصوت لم تُقبل معه', 5000); }
     const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
     if (!navigator.share || !navigator.canShare || !navigator.canShare({files: [file]})) download();   /* كمبيوتر بلا مشاركة */
-    else try { await navigator.share({files: [file], title: nm}); }
+    else try { await navigator.share({files, title: nm}); }
     catch (e) {                                   /* آيفون يشترط ضغطة مباشرة بعد تجهيز الملف */
       if (e.name !== 'NotAllowedError') throw e;
-      if (await ask({title: 'الملف جاهز', msg: nm, ok: 'إرسال'})) await navigator.share({files: [file], title: nm});
+      if (await ask({title: 'الملف جاهز', msg: nm, ok: 'إرسال'})) await navigator.share({files, title: nm});
     }
   } catch (e) { if (!e || e.name !== 'AbortError') { console.error(e); toast('تعذّرت المشاركة'); } }
   sharing = false;
@@ -3861,8 +4106,14 @@ async function buildVectorPdf(list, msg) {
       page.drawImage(nbPng, {x: 56, y: NB_H - 132, width: 483, height: 96});
       const t = String(n), wd = font.widthOfTextAtSize(t, 11); page.drawText(t, {x: NB_W / 2 - wd / 2, y: NB_H - 802, size: 11, font, color: L.rgb(.42, .45, .5)});
       }
+    } else if (eEntry(n - 1).s) {                            /* ورقة شرح: الأسطر المحددة وتحتها المسطر */
+      const pg = await S.doc.getPage(n), v1 = pg.getViewport({scale: 1}), sc = Math.min(3, 4096 / v1.height);
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(v1.width * sc); cv.height = Math.ceil(v1.height * sc);
+      await pg.render({canvasContext: cv.getContext('2d'), viewport: pg.getViewport({scale: sc})}).promise;
+      const im = await out.embedJpg(cv.toDataURL('image/jpeg', .9)); cv.width = cv.height = 0;
+      page = out.addPage([v1.width, v1.height]); page.drawImage(im, {x: 0, y: 0, width: v1.width, height: v1.height}); box = {x0: 0, y0: 0, h: v1.height};
     } else {
-      const pg = await S.doc.getPage(n), v1 = pg.getViewport({scale: 1}), [cp] = await out.copyPages(src, [n - 1]);
+      const r = eEntry(n - 1).r, pg = await S.doc.getPage(n), v1 = pg.getViewport({scale: 1}), [cp] = await out.copyPages(src, [r - 1]);
       const cb = cp.getCropBox(), rot = ((cp.getRotation().angle % 360) + 360) % 360;
       if (rot !== 0 || Math.abs(cb.width - v1.width) > 1 || Math.abs(cb.height - v1.height) > 1) {   // حالات نادرة: نستعمل صورة عالية الدقة
         const r = await rasterPage(n); page = out.addPage([r.pw, r.ph]); const im = await out.embedJpg(r.data); page.drawImage(im, {x: 0, y: 0, width: r.pw, height: r.ph}); continue;
