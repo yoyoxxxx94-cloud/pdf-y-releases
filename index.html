@@ -457,7 +457,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=21</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=22</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1032,23 +1032,20 @@ async function showLibrary() {
 }
 /* ----- مجموعات الصفحة الأولى: كل يوم وحده، وأجزاء كل تقسيم وحدها ----- */
 const libSel = new Set();
-/* صوت سلة المحذوفات عند أي حذف، يُولَّد هنا فلا يحتاج ملفًا ولا إنترنت */
+/* صوت فقاعة عند أي حذف، يُولَّد هنا فلا يحتاج ملفًا ولا إنترنت */
 let tearCtx = null;
-function binSamples(rate) {
-  const d = new Float32Array(Math.floor(rate * .75)), rnd = () => Math.random() * 2 - 1; let lp = 0;
+function popSamples(rate) {
+  const d = new Float32Array(Math.floor(rate * .2)); let ph = 0;
   for (let i = 0; i < d.length; i++) {
-    const t = i / rate;
-    if (t < .34) { const e = Math.sin(Math.PI * t / .34); lp += (.03 + .35 * e) * (rnd() - lp); d[i] = lp * e * 1.2; }          /* الانزلاق */
-    else { const u = t - .34; d[i] = Math.sin(2 * Math.PI * (110 - 60 * u) * u) * Math.exp(-14 * u) * .9 + rnd() * Math.exp(-40 * u) * .4; }   /* الارتطام */
+    const t = i / rate; ph += 2 * Math.PI * (320 + 900 * Math.pow(Math.min(1, t / .09), 2)) / rate;      /* النغمة ترتفع كانفجار الفقاعة */
+    d[i] = Math.sin(ph) * .375 * Math.min(1, t / .006) * (t < .07 ? 1 : Math.exp(-48 * (t - .07)));
   }
-  for (let k = 0; k < 25; k++) { const a = Math.floor((.4 + Math.random() * .25) * rate), m = 200 + Math.random() * 500, amp = Math.random() * .2; for (let i = 0; i < m && a + i < d.length; i++) d[a + i] += rnd() * amp * Math.exp(-5 * i / m); }
-  let top = 0; for (const v of d) top = Math.max(top, Math.abs(v)); for (let i = 0; i < d.length; i++) d[i] *= .7 / (top || 1);
   return d;
 }
 function tearSound() {
   try {
     tearCtx = tearCtx || new (window.AudioContext || window.webkitAudioContext)(); tearCtx.resume();
-    const d = binSamples(tearCtx.sampleRate), buf = tearCtx.createBuffer(1, d.length, tearCtx.sampleRate); buf.getChannelData(0).set(d);
+    const d = popSamples(tearCtx.sampleRate), buf = tearCtx.createBuffer(1, d.length, tearCtx.sampleRate); buf.getChannelData(0).set(d);
     const src = tearCtx.createBufferSource(); src.buffer = buf; src.connect(tearCtx.destination); src.start();
   } catch (e) {}
 }
