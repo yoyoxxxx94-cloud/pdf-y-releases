@@ -289,7 +289,7 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #toolRow .tb.live{background:#fde2df;color:#b91c1c}
 #zbtns{position:fixed;left:6px;top:42%;z-index:14;display:flex;flex-direction:column;gap:8px}
 #zbtns button{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.9);color:#0f766e;font-size:24px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.28);touch-action:manipulation}
-@media (orientation:landscape) and (max-height:560px){#zbtns{left:54px;top:38%}}
+#viewer #tools .row #zIn,#viewer #tools .row #zOut{color:#0f766e;font-size:24px;font-weight:800;line-height:1}
 #ePop{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 120px));background:#0f172a;color:#fff;border-radius:16px;padding:12px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
 #ePop .ex{position:absolute;top:4px;right:8px;background:none;color:#94a3b8;font-size:16px}
 #ePop .ew{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:20px;font-weight:700}
@@ -492,7 +492,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=26</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=27</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -2209,35 +2209,38 @@ async function pageLines(i) {
   return out.sort((a, b) => a - b);
 }
 /* إشارات القلم (لا تُحفظ كتابةً):
-   شخطة سريعة إلى خارج الصفحة يمينًا أو يسارًا: تتحرك الصفحة إلى تلك الجهة
-   شخطة سريعة طويلة إلى أعلى أو أسفل: ترتفع الصفحة أو تنزل سطرًا
+   شخطة سريعة تنتهي عند نهاية الشاشة، مستقيمة كانت أو متعرجة: تتحرك الصفحة إلى تلك الجهة
+   (أعلى أو أسفل سطرًا، ويمين أو يسار مسافة). ما لا يصل إلى النهاية يبقى كتابة
    شرطة قصيرة سريعة عند الحافة اليمنى أمام سطر: يصير ذلك السطر في الوسط */
-const FLICK = {len: 90, ms: 700, speed: .35, edge: 12, vlen: 100, strip: 40};
+const FLICK = {len: 60, ms: 1500, speed: .12, edge: 16, vedge: 36, strip: 40};
 function penFlick(st, item) {
   if (st.tool !== 'pen' || st.lx === undefined) return false;
   const dx = st.lx - st.cx0, dy = st.ly - st.cy0, dt = Math.max(1, st.lt - st.t0), v = scroller.getBoundingClientRect(), P = S.pages[st.i];
-  const r = P.el.getBoundingClientRect(), k = r.width / P.w, len = Math.hypot(dx, dy);
-  const q = item.p, a = q[0], z = q[q.length - 1], L = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1;
-  const bent = Math.max(...q.map(m => Math.abs((z[0] - a[0]) * (m[1] - a[1]) - (z[1] - a[1]) * (m[0] - a[0])) / L)) * k;
-  if (bent > Math.max(6, len * .12)) return false;              /* المنحني كتابة */
+  const r = P.el.getBoundingClientRect(), len = Math.hypot(dx, dy);
+  const mt = Math.max(1, st.lt - (st.tm ?? st.t0));             /* من أول حركة، لا من لحظة وضع الإصبع */
   const run = fn => { clearTimeout(panT); lastInk = null; fn(); return true; };
   /* شرطة أمام السطر */
   if (len >= 16 && len <= 70 && Math.abs(dy) <= 8 && dt <= 260 && Math.min(st.cx0, st.lx) >= v.right - FLICK.strip - 30 && Math.max(st.cx0, st.lx) >= v.right - FLICK.strip) return run(async () => {
-    const y = (a[1] + z[1]) / 2, ls = await pageLines(st.i); let best = y, d = 40;
+    const q = item.p, y = (q[0][1] + q[q.length - 1][1]) / 2, ls = await pageLines(st.i); let best = y, d = 40;
     for (const c of ls) if (Math.abs(c - y) < d) { d = Math.abs(c - y); best = c; }
     const rr = P.el.getBoundingClientRect(), vv = scroller.getBoundingClientRect();
     glide(0, rr.top + best * (rr.width / P.w) - (vv.top + vv.height / 2));
   });
+  if (mt > FLICK.ms) return false;
+  const fast = d => Math.abs(d) >= FLICK.len && Math.abs(d) / mt >= FLICK.speed;
+  const vert = fast(dy) && (dy < 0 ? st.ly <= v.top + FLICK.vedge : st.ly >= v.bottom - FLICK.vedge);
+  const horiz = fast(dx) && (dx > 0 ? st.lx >= v.right - FLICK.edge : st.lx <= v.left + FLICK.edge);
   /* أعلى وأسفل: سطر واحد */
-  if (Math.abs(dy) >= FLICK.vlen && Math.abs(dx) <= Math.abs(dy) * .3 && dt <= FLICK.ms && Math.abs(dy) / dt >= FLICK.speed) return run(async () => {
-    const ls = await pageLines(st.i), gaps = ls.slice(1).map((c, n) => c - ls[n]).filter(g => g > 6).sort((m, n) => m - n);
-    glide(0, (dy < 0 ? 1 : -1) * (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 28) * (P.el.getBoundingClientRect().width / P.w));
-  });
+  if (vert && (!horiz || Math.abs(dy) >= Math.abs(dx))) {
+    if (dy < 0 ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 2 : scroller.scrollTop < 2) return false;
+    return run(async () => {
+      const ls = await pageLines(st.i), gaps = ls.slice(1).map((c, n) => c - ls[n]).filter(g => g > 6).sort((m, n) => m - n);
+      glide(0, (dy < 0 ? 1 : -1) * (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 28) * (P.el.getBoundingClientRect().width / P.w));
+    });
+  }
   /* يمين ويسار */
-  if (Math.abs(dx) < FLICK.len || Math.abs(dy) > Math.abs(dx) * .35 || dt > FLICK.ms || Math.abs(dx) / dt < FLICK.speed) return false;
-  const dir = Math.sign(dx);
-  if (dir > 0 ? st.lx < v.right - FLICK.edge : st.lx > v.left + FLICK.edge) return false;
-  const room = dir > 0 ? r.right - v.right : r.left - v.left;
+  if (!horiz) return false;
+  const dir = Math.sign(dx), room = dir > 0 ? r.right - v.right : r.left - v.left;
   if (dir * room < 8) return false;            /* لا يوجد ما تتحرك إليه: تبقى خطًّا عاديًّا */
   const amount = v.width * .65;
   return run(() => glide(dir > 0 ? Math.min(amount, room + 8) : Math.max(-amount, room - 8), 0));
@@ -2778,6 +2781,9 @@ $('#modeBtn').onclick = () => {
 $('#wSend').onclick = () => shareWhole();
 $('#eRec').onclick = () => eRecStop();
 $('#zIn').onclick = () => zoomBy(1.3); $('#zOut').onclick = () => zoomBy(1 / 1.3);
+{ const land = matchMedia('(orientation:landscape) and (max-height:560px)');
+  const place = () => { for (const b of [$('#zIn'), $('#zOut')]) { b.classList.toggle('ib', land.matches); if (land.matches) $('#wSend').before(b); else $('#zbtns').append(b); } };
+  land.addEventListener('change', place); place(); }
 /* لمس توقيع موضوع سابقًا يحدّده من جديد لتحريكه أو تكبيره أو حذفه */
 $('#pages').addEventListener('click', e => {
   if (!S.w || S.tool !== 'hand') return; const el = e.target.closest('.page'); if (!el) return; const i = +el.dataset.i, r = el.getBoundingClientRect();
@@ -3340,6 +3346,7 @@ function onMove(e) {
   const st = S.stroke; if (!st || e.pointerId !== st.id) return;
   const P = S.pages[st.i], list = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
   st.lx = e.clientX; st.ly = e.clientY; st.lt = e.timeStamp;
+  if (st.tm === undefined && Math.hypot(st.lx - st.cx0, st.ly - st.cy0) > 8) st.tm = st.lt;
   for (const ev of list) {
     const pt = toPage(ev, P);
     if (st.tool === 'eraser') { S.ecur = {i: st.i, x: pt.x, y: pt.y, r: erPx() / S.scale}; eraseAt(st.i, pt, st.ops); }
