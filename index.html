@@ -429,6 +429,7 @@ body.focus #focusBtn{display:block}
 @keyframes pdfyspin{to{transform:rotate(360deg)}}
 #grid .card .tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:3px}
 #grid .card .tags span{font-size:10px;font-weight:800;border-radius:7px;padding:1px 6px;line-height:1.7}
+#grid .card .tags .tMw,#grid .card .tags .tMy,#grid .card .tags .tMe{background:#16a34a;color:#fff;min-width:18px;text-align:center}
 #grid .card .tags .tOpen{background:#dcfce7;color:#166534}
 #grid .card .tags .tDup{background:#fee2e2;color:#b91c1c}
 #grid[data-cols="4"] .card .tags span{font-size:8.5px;padding:0 3px}
@@ -486,7 +487,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=24</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=25</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1153,6 +1154,10 @@ async function fileKey(id) {
 async function markCards(books) {
   const cards = new Map([...document.querySelectorAll('#grid .card')].map(c => [c.dataset.id, c]));
   const tag = (id, cls, text) => { const c = cards.get(id); if (!c || c.querySelector('.' + cls)) return; let box = c.querySelector('.tags'); if (!box) { box = document.createElement('div'); box.className = 'tags'; c.querySelector('.meta').prepend(box); } const t = document.createElement('span'); t.className = cls; t.textContent = text; box.append(t); };
+  for (const b of books) {
+    const m = {...b.modes}; if (isSheet(b)) m.y = 1; if (b.sheets?.length || b.hasAud) m.e = 1;
+    for (const k of ['w', 'y', 'e']) if (m[k]) tag(b.id, 'tM' + k, k.toUpperCase());
+  }
   const o = opens();
   for (const b of books) { const n = o[b.id]; if (n) tag(b.id, 'tOpen', n === 1 ? '✓ فُتح' : n === 2 ? '✓ فُتح مرتين' : `✓ فُتح ${n} مرات`); }
   const group = key => { const g = new Map(); for (const b of books) { const k = key(b); if (k != null) g.set(k, [...(g.get(k) || []), b]); } return [...g.values()].filter(x => x.length > 1); };
@@ -2156,6 +2161,21 @@ function autoPan(i, p) {
     scroller.scrollBy({left: dir > 0 ? Math.min(want, room) : Math.max(want, room), behavior: 'smooth'});
   }, PAN_WAIT);
 }
+/* سحبة سريعة بالقلم إلى خارج الصفحة: أمر تحريك لا كتابة. يظهر الخط أثناء السحب ثم يزول وتتحرك الصفحة */
+const FLICK = {len: 90, ms: 700, speed: .35, edge: 12};
+function penFlick(st) {
+  if (st.tool !== 'pen' || st.lx === undefined) return false;
+  const dx = st.lx - st.cx0, dy = st.ly - st.cy0, dt = Math.max(1, st.lt - st.t0), v = scroller.getBoundingClientRect(), P = S.pages[st.i];
+  if (Math.abs(dx) < FLICK.len || Math.abs(dy) > Math.abs(dx) * .35 || dt > FLICK.ms || Math.abs(dx) / dt < FLICK.speed) return false;
+  const dir = Math.sign(dx);
+  if (dir > 0 ? st.lx < v.right - FLICK.edge : st.lx > v.left + FLICK.edge) return false;
+  const r = P.el.getBoundingClientRect(), room = dir > 0 ? r.right - v.right : r.left - v.left;
+  if (dir * room < 8) return false;            /* لا يوجد ما تتحرك إليه: تبقى خطًّا عاديًّا */
+  const step = v.width * .65;
+  clearTimeout(panT); lastInk = null;
+  scroller.scrollBy({left: dir > 0 ? Math.min(step, room + 8) : Math.max(-step, room - 8), behavior: 'smooth'});
+  return true;
+}
 function setZoom(z) { S.zoom = snapZ(z); layout(true); scheduleMeta(); buildMenu(); }
 scroller.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); } }, {passive: false});
 let rzT; let rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW && !S.horiz) return; rzW = innerWidth; clearTimeout(rzT); rzT = setTimeout(() => layout(true), 200); });      // تغيّر الارتفاع فقط (لوحة المفاتيح أو شريط المتصفح) لا يعيد تخطيط الصفحة
@@ -2844,7 +2864,7 @@ async function eAddSheet(i, y0, y1, n) {
   eShift(k, 1);
   const inside = it => (it.p && ['pen', 'ul', 'hl'].includes(it.t)) ? it.p.every(q => q[1] >= y0 - 3 && q[1] <= y1 + 6) : (it.t === 'text' && it.y >= y0 && it.y <= y1);
   S.ann[k] = (S.ann[i] || []).filter(inside).map(it => { const c = structuredClone(it), d = E_M - y0; if (c.p) c.p = c.p.map(q => [q[0], round1(q[1] + d)]); else c.y = round1(c.y + d); return c; });
-  (S.book.sheets ||= []).push({id: uid(), r: e.r, y0: round1(y0), y1: round1(y1), n});
+  (S.book.sheets ||= []).push({id: uid(), r: e.r, y0: round1(y0), y1: round1(y1), n}); markMode('e');
   await dbPut('ann', S.ann, S.book.id); await eRebuild(k); setTool('pen'); toast('اكتب شرحك على السطور');
 }
 async function eDelSheet(i) {
@@ -2919,7 +2939,7 @@ async function eRecStart(i) {
     stream.getTracks().forEach(t => t.stop()); clearInterval(EREC.tm); EREC.mr = null; $('#eRec').classList.add('hidden'); buildTools();
     if (!chunks.length) return;
     const type = (mr.mimeType || mime || 'audio/webm').split(';')[0];
-    try { await (await caches.open(E_AUD)).put(eUrl(id, key), new Response(new Blob(chunks, {type}), {headers: {'content-type': type}})); book.hasAud = true; await dbPut('meta', book); toast('حُفظ صوت الصفحة'); eBadges(); }
+    try { await (await caches.open(E_AUD)).put(eUrl(id, key), new Response(new Blob(chunks, {type}), {headers: {'content-type': type}})); book.hasAud = true; (book.modes ||= {}).e = 1; await dbPut('meta', book); toast('حُفظ صوت الصفحة'); eBadges(); }
     catch (e) { console.error(e); toast('تعذّر حفظ الصوت'); }
   };
   mr.start();
@@ -3080,7 +3100,12 @@ function recolorRecent(c) {
   const ops = r.items.filter(o => o.t === S.tool && o.c !== c && (S.ann[r.p] || []).includes(o)).map(item => { const prev = {c: item.c}; item.c = c; return {type: 'mod', p: r.p, item, prev, next: {c}}; });
   if (ops.length) { commit(ops); requestDraw(r.p); }
 }
-function commit(ops) { if (!ops.length) return; noteRecent(ops);
+/* كل كتاب يحمل علامة الوضع الذي أُنشئ أو عُدّل فيه: W أو Y أو E */
+function markMode(m) {
+  if (!S.book) return; m = m || (S.w ? 'w' : S.e ? 'e' : 'y');
+  if (!S.book.modes?.[m]) { (S.book.modes ||= {})[m] = 1; scheduleMeta(); }
+}
+function commit(ops) { if (!ops.length) return; markMode(); noteRecent(ops);
   if (ops.some(o => o.type === 'del') && (S.tool === 'eraser' || !ops.some(o => o.type === 'add'))) tearSound(); S.undo.push(ops); S.redo.length = 0; updateUndoUI(); scheduleSave(); }
 function updateUndoUI() { $('#undoBtn').disabled = !S.undo.length; $('#redoBtn').disabled = !S.redo.length; }
 function undo() {
@@ -3235,7 +3260,7 @@ pagesEl.addEventListener('pointerdown', e => {
     begin(mode, {orig, keys, item: it, sub: (mode === 'smove' && it.t === 'tbl') ? hitTblSub(it, pt) : null}); return;
   }
   cv.setPointerCapture(e.pointerId);
-  const st = S.stroke = {i, id: e.pointerId, tool: S.tool, start: pt, ops: [], cv};
+  const st = S.stroke = {i, id: e.pointerId, tool: S.tool, start: pt, ops: [], cv, cx0: e.clientX, cy0: e.clientY, t0: e.timeStamp};
   if (S.tool === 'eraser') { S.ecur = {i, x: pt.x, y: pt.y, r: erPx() / S.scale}; eraseAt(i, pt, st.ops); }
   else {
     const t = S.tool, item = {t, c: S.color, w: sizeFor(t), p: [[round1(pt.x), round1(pt.y)]]};
@@ -3248,6 +3273,7 @@ pagesEl.addEventListener('pointerdown', e => {
 function onMove(e) {
   const st = S.stroke; if (!st || e.pointerId !== st.id) return;
   const P = S.pages[st.i], list = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  st.lx = e.clientX; st.ly = e.clientY; st.lt = e.timeStamp;
   for (const ev of list) {
     const pt = toPage(ev, P);
     if (st.tool === 'eraser') { S.ecur = {i: st.i, x: pt.x, y: pt.y, r: erPx() / S.scale}; eraseAt(st.i, pt, st.ops); }
@@ -3337,6 +3363,7 @@ function onUp(e) {
   else {
     const item = S.live.item; let keep = true;
     if (st.tool !== 'pen' && Math.abs(item.p[1][0] - item.p[0][0]) < 3) keep = false;
+    if (penFlick(st)) keep = false;
     if (keep) { const a = (S.ann[st.i] ||= []); a.push(item); commit([{type: 'add', p: st.i, item, idx: a.length - 1}]); autoPan(st.i, item.p); }
   }
   S.live = null; S.stroke = null; S.ecur = null; requestDraw(st.i);
