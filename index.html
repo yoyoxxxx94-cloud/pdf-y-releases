@@ -492,7 +492,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=27</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=28</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -2210,11 +2210,11 @@ async function pageLines(i) {
 }
 /* إشارات القلم (لا تُحفظ كتابةً):
    شخطة سريعة تنتهي عند نهاية الشاشة، مستقيمة كانت أو متعرجة: تتحرك الصفحة إلى تلك الجهة
-   (أعلى أو أسفل سطرًا، ويمين أو يسار مسافة). ما لا يصل إلى النهاية يبقى كتابة
+   (تؤشر إلى حيث تريد الذهاب: للأسفل ينزل في الصفحة سطرًا وللأعلى يصعد، ويمين أو يسار مسافة). ما لا يصل إلى النهاية يبقى كتابة
    شرطة قصيرة سريعة عند الحافة اليمنى أمام سطر: يصير ذلك السطر في الوسط */
 const FLICK = {len: 60, ms: 1500, speed: .12, edge: 16, vedge: 36, strip: 40};
 function penFlick(st, item) {
-  if (st.tool !== 'pen' || st.lx === undefined) return false;
+  if (st.tool !== 'pen' || st.lx === undefined || S.zoom <= 1.06) return false;   /* الإشارات في حال التكبير فقط، في W وY وE */
   const dx = st.lx - st.cx0, dy = st.ly - st.cy0, dt = Math.max(1, st.lt - st.t0), v = scroller.getBoundingClientRect(), P = S.pages[st.i];
   const r = P.el.getBoundingClientRect(), len = Math.hypot(dx, dy);
   const mt = Math.max(1, st.lt - (st.tm ?? st.t0));             /* من أول حركة، لا من لحظة وضع الإصبع */
@@ -2232,10 +2232,10 @@ function penFlick(st, item) {
   const horiz = fast(dx) && (dx > 0 ? st.lx >= v.right - FLICK.edge : st.lx <= v.left + FLICK.edge);
   /* أعلى وأسفل: سطر واحد */
   if (vert && (!horiz || Math.abs(dy) >= Math.abs(dx))) {
-    if (dy < 0 ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 2 : scroller.scrollTop < 2) return false;
+    if (dy > 0 ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 2 : scroller.scrollTop < 2) return false;
     return run(async () => {
       const ls = await pageLines(st.i), gaps = ls.slice(1).map((c, n) => c - ls[n]).filter(g => g > 6).sort((m, n) => m - n);
-      glide(0, (dy < 0 ? 1 : -1) * (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 28) * (P.el.getBoundingClientRect().width / P.w));
+      glide(0, (dy > 0 ? 1 : -1) * (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 28) * (P.el.getBoundingClientRect().width / P.w));
     });
   }
   /* يمين ويسار */
