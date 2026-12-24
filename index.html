@@ -429,6 +429,11 @@ body.focus #focusBtn{display:block}
 @keyframes pdfyspin{to{transform:rotate(360deg)}}
 #grid .card .tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:3px}
 #grid .card .tags span{font-size:10px;font-weight:800;border-radius:7px;padding:1px 6px;line-height:1.7}
+#catBar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 8px 0}
+#catBar button{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:15px;color:#166534}
+#catBar button small{font-size:10px;color:var(--mut)}
+#catBar button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+#catBar button.on small{color:#dcfce7}
 #grid .card .tags .tMw,#grid .card .tags .tMy,#grid .card .tags .tMe{background:#16a34a;color:#fff;min-width:18px;text-align:center}
 #grid .card .tags .tOpen{background:#dcfce7;color:#166534}
 #grid .card .tags .tDup{background:#fee2e2;color:#b91c1c}
@@ -487,7 +492,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=25</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=26</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1027,11 +1032,29 @@ const icon = (n, extra = '') => `<svg class="ic" viewBox="0 0 24 24" ${extra}>${
 /* =====================================================================
    المكتبة
    ===================================================================== */
+/* تصنيفات الصفحة الأولى: الكل / W / Y / E. الكتاب بلا علامة يُحسب على W لأنه يفتح عليها */
+let libCat = ''; try { libCat = localStorage.getItem('muallim-cat') || ''; } catch (e) {}
+function bookModes(b) {
+  const m = {...b.modes}; if (isSheet(b)) m.y = 1; if (b.sheets?.length || b.hasAud) m.e = 1;
+  if (!m.w && !m.y && !m.e) m.w = 1;
+  return m;
+}
+function setCat(c) { libCat = c; try { localStorage.setItem('muallim-cat', c); } catch (e) {} showLibrary(); }
+function catBar(books) {
+  let bar = $('#catBar'); if (!bar) { bar = document.createElement('div'); bar.id = 'catBar'; $('#grid').before(bar); }
+  bar.innerHTML = '';
+  for (const [k, t] of [['', 'الكل'], ['w', 'W'], ['y', 'Y'], ['e', 'E']]) {
+    const b = document.createElement('button'); b.className = libCat === k ? 'on' : ''; b.dataset.cat = k;
+    b.innerHTML = `<b>${t}</b><small>${k ? books.filter(x => bookModes(x)[k]).length : books.length}</small>`;
+    b.onclick = () => setCat(k); bar.append(b);
+  }
+}
 async function showLibrary() {
   $('#viewer').classList.add('hidden'); $('#lib').classList.remove('hidden'); try { wheelShow(); } catch (e) {}
   let old = false; try { old = localStorage.getItem('muallim-sort') === 'old'; } catch (e) {}
   const books = (await dbAll('meta')).sort((a, b) => ((b.created || 0) - (a.created || 0)) * (old ? -1 : 1));   /* حسب تاريخ الإضافة، ودفتر الطالب مثل غيره */
   const grid = $('#grid'); grid.innerHTML = '';
+  catBar(books);
   if (!books.length) {
     grid.innerHTML = '<div id="empty"><b>لا توجد كتب بعد</b><br>اضغط «إضافة PDF» واختر ملف PDF (مثل كتاب لغتي)،<br>أو اسحب الملف وأفلته هنا.</div>';
     return;
@@ -1043,7 +1066,9 @@ async function showLibrary() {
   }
   libSel.clear(); libBar();
   let sec = null;
-  for (const g of libGroups(books, old)) for (const b of g.books) {
+  const shown = libCat ? books.filter(b => bookModes(b)[libCat]) : books;
+  if (!shown.length) grid.insertAdjacentHTML('beforeend', `<div id="empty"><b>لا توجد كتب في ${libCat.toUpperCase()}</b><br>افتح كتابًا من «الكل» وعدّل فيه على ${libCat.toUpperCase()} فيظهر هنا.</div>`);
+  for (const g of libGroups(shown, old)) for (const b of g.books) {
     if (sec !== g) { sec = g; grid.append(secHead(g)); }
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = '<div class="cov"></div><div class="meta"><b></b><small></small></div><div class="acts"></div>';
@@ -1155,7 +1180,7 @@ async function markCards(books) {
   const cards = new Map([...document.querySelectorAll('#grid .card')].map(c => [c.dataset.id, c]));
   const tag = (id, cls, text) => { const c = cards.get(id); if (!c || c.querySelector('.' + cls)) return; let box = c.querySelector('.tags'); if (!box) { box = document.createElement('div'); box.className = 'tags'; c.querySelector('.meta').prepend(box); } const t = document.createElement('span'); t.className = cls; t.textContent = text; box.append(t); };
   for (const b of books) {
-    const m = {...b.modes}; if (isSheet(b)) m.y = 1; if (b.sheets?.length || b.hasAud) m.e = 1;
+    const m = bookModes(b);
     for (const k of ['w', 'y', 'e']) if (m[k]) tag(b.id, 'tM' + k, k.toUpperCase());
   }
   const o = opens();
@@ -1184,7 +1209,7 @@ async function importFiles(files, batch) {
       const id = uid();
       await dbPut('files', f, id); await dbPut('ann', {}, id);
       await dbPut('meta', {id, name: f.name.replace(/\.pdf$/i, ''), pages: doc.numPages, cover: cv.toDataURL('image/jpeg', .72),
-        created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(batch ? {batch} : {})});
+        created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(batch ? {batch} : {}), ...(libCat ? {modes: {[libCat]: 1}} : {})});
       task.destroy();
       toast('تمت الإضافة ✓');
     } catch (e) { console.error(e); toast('تعذّر فتح هذا الملف'); }
@@ -1470,6 +1495,7 @@ function makeNotebookDoc(meta) {
   }};
 }
 async function createExam() {
+  if (libCat && libCat !== 'y') libCat = '';      /* الدفاتر على Y */
   const n = await ask({title: 'ورقة اختبار جديدة', msg: 'ورقة A4 بيضاء بإطار حواف ثابت، وتضيف عليها الجداول والخطوط والتظليل ودوائر الاختبار والنصوص.', input: 'ورقة اختبار', ok: 'إنشاء'});
   if (!n || !n.trim()) return;
   const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, {kind: 'exam', frame: true});
@@ -1478,6 +1504,7 @@ async function createExam() {
   showLibrary();
 }
 async function createNotebook() {
+  if (libCat && libCat !== 'y') libCat = '';      /* الدفاتر على Y */
   const n = await ask({title: 'دفتر مسطر جديد', msg: 'صفحة واحدة بعشرة أسطر متباعدة وإطار مزخرف. تستطيع إضافة صفحات أخرى من القائمة ⋮.', input: 'دفتر ملاحظات', ok: 'إنشاء'});
   if (!n || !n.trim()) return;
   const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawNb(cv.getContext('2d'), 280 / NB_W, 0);
@@ -1951,7 +1978,7 @@ async function openBook(id) {
     eSizes(v.height);
     S.io?.disconnect();
     S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
-    applyMode(isSheet(meta) ? 'y' : meta.mode === 'e' ? 'e' : 'w'); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
+    applyMode(isSheet(meta) ? 'y' : libCat || (meta.mode === 'e' ? 'e' : 'w')); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
     toast('', 1); eBadges();
   } catch (e) { console.error(e); toast('تعذّر فتح الكتاب'); showLibrary(); }
 }
@@ -2158,23 +2185,62 @@ function autoPan(i, p) {
     if (S.stroke || !S.pages[i] || S.pages[i].el !== el) return;
     const room = dir > 0 ? el.getBoundingClientRect().right + 8 - v.right : el.getBoundingClientRect().left - 8 - v.left;
     const want = edge - (v.left + v.width * (dir > 0 ? .3 : .7));
-    scroller.scrollBy({left: dir > 0 ? Math.min(want, room) : Math.max(want, room), behavior: 'smooth'});
+    glide(dir > 0 ? Math.min(want, room) : Math.max(want, room), 0);
   }, PAN_WAIT);
 }
-/* سحبة سريعة بالقلم إلى خارج الصفحة: أمر تحريك لا كتابة. يظهر الخط أثناء السحب ثم يزول وتتحرك الصفحة */
-const FLICK = {len: 90, ms: 700, speed: .35, edge: 12};
-function penFlick(st) {
+/* حركة كالعجلة: تبدأ بهدوء وتمضي ثم تتباطأ حتى تقف، بدل القفزة */
+let glideRaf = 0;
+const glideStop = () => { cancelAnimationFrame(glideRaf); glideRaf = 0; };
+function glide(dx, dy) {
+  glideStop(); const t0 = performance.now(), ms = Math.min(1600, 750 + Math.hypot(dx, dy) * 1.4); let px = 0, py = 0;
+  const step = now => {
+    const t = Math.min(1, Math.max(0, (now - t0) / ms)), k = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const x = Math.round(dx * k), y = Math.round(dy * k);
+    scroller.scrollBy({left: x - px, top: y - py, behavior: 'instant'}); px = x; py = y;
+    glideRaf = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  glideRaf = requestAnimationFrame(step);
+}
+/* أسطر الصفحة: من نص الـPDF، وورقة الشرح من سطورها المسطرة */
+async function pageLines(i) {
+  const e = eEntry(i), out = [];
+  if (e && e.s) { const top = E_M + (e.s.y1 - e.s.y0) + 8 + 48; for (let k = 0; k < (e.s.n || 20); k++) out.push(top + k * 28 - 10); }
+  try { const by = new Map(); for (const w of await eWords(i)) { if (!by.has(w.line)) by.set(w.line, w.y + w.h / 2); } out.push(...by.values()); } catch (x) { console.error(x); }
+  return out.sort((a, b) => a - b);
+}
+/* إشارات القلم (لا تُحفظ كتابةً):
+   شخطة سريعة إلى خارج الصفحة يمينًا أو يسارًا: تتحرك الصفحة إلى تلك الجهة
+   شخطة سريعة طويلة إلى أعلى أو أسفل: ترتفع الصفحة أو تنزل سطرًا
+   شرطة قصيرة سريعة عند الحافة اليمنى أمام سطر: يصير ذلك السطر في الوسط */
+const FLICK = {len: 90, ms: 700, speed: .35, edge: 12, vlen: 100, strip: 40};
+function penFlick(st, item) {
   if (st.tool !== 'pen' || st.lx === undefined) return false;
   const dx = st.lx - st.cx0, dy = st.ly - st.cy0, dt = Math.max(1, st.lt - st.t0), v = scroller.getBoundingClientRect(), P = S.pages[st.i];
+  const r = P.el.getBoundingClientRect(), k = r.width / P.w, len = Math.hypot(dx, dy);
+  const q = item.p, a = q[0], z = q[q.length - 1], L = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1;
+  const bent = Math.max(...q.map(m => Math.abs((z[0] - a[0]) * (m[1] - a[1]) - (z[1] - a[1]) * (m[0] - a[0])) / L)) * k;
+  if (bent > Math.max(6, len * .12)) return false;              /* المنحني كتابة */
+  const run = fn => { clearTimeout(panT); lastInk = null; fn(); return true; };
+  /* شرطة أمام السطر */
+  if (len >= 16 && len <= 70 && Math.abs(dy) <= 8 && dt <= 260 && Math.min(st.cx0, st.lx) >= v.right - FLICK.strip - 30 && Math.max(st.cx0, st.lx) >= v.right - FLICK.strip) return run(async () => {
+    const y = (a[1] + z[1]) / 2, ls = await pageLines(st.i); let best = y, d = 40;
+    for (const c of ls) if (Math.abs(c - y) < d) { d = Math.abs(c - y); best = c; }
+    const rr = P.el.getBoundingClientRect(), vv = scroller.getBoundingClientRect();
+    glide(0, rr.top + best * (rr.width / P.w) - (vv.top + vv.height / 2));
+  });
+  /* أعلى وأسفل: سطر واحد */
+  if (Math.abs(dy) >= FLICK.vlen && Math.abs(dx) <= Math.abs(dy) * .3 && dt <= FLICK.ms && Math.abs(dy) / dt >= FLICK.speed) return run(async () => {
+    const ls = await pageLines(st.i), gaps = ls.slice(1).map((c, n) => c - ls[n]).filter(g => g > 6).sort((m, n) => m - n);
+    glide(0, (dy < 0 ? 1 : -1) * (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 28) * (P.el.getBoundingClientRect().width / P.w));
+  });
+  /* يمين ويسار */
   if (Math.abs(dx) < FLICK.len || Math.abs(dy) > Math.abs(dx) * .35 || dt > FLICK.ms || Math.abs(dx) / dt < FLICK.speed) return false;
   const dir = Math.sign(dx);
   if (dir > 0 ? st.lx < v.right - FLICK.edge : st.lx > v.left + FLICK.edge) return false;
-  const r = P.el.getBoundingClientRect(), room = dir > 0 ? r.right - v.right : r.left - v.left;
+  const room = dir > 0 ? r.right - v.right : r.left - v.left;
   if (dir * room < 8) return false;            /* لا يوجد ما تتحرك إليه: تبقى خطًّا عاديًّا */
-  const step = v.width * .65;
-  clearTimeout(panT); lastInk = null;
-  scroller.scrollBy({left: dir > 0 ? Math.min(step, room + 8) : Math.max(-step, room - 8), behavior: 'smooth'});
-  return true;
+  const amount = v.width * .65;
+  return run(() => glide(dir > 0 ? Math.min(amount, room + 8) : Math.max(-amount, room - 8), 0));
 }
 function setZoom(z) { S.zoom = snapZ(z); layout(true); scheduleMeta(); buildMenu(); }
 scroller.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); } }, {passive: false});
@@ -3199,7 +3265,7 @@ pagesEl.addEventListener('pointerdown', e => {
   if (S.penOnly && e.pointerType === 'touch' && !['cbox', 'tr', 'sheet'].includes(S.tool)) return;   /* أداة النسخ تعمل بالإصبع دائمًا */
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   const i = +cv.parentElement.dataset.i, P = S.pages[i], pt = toPage(e, P);
-  e.preventDefault(); clearTimeout(panT); finishText();
+  e.preventDefault(); clearTimeout(panT); glideStop(); finishText();
   if (S.tool === 'lens') { lensEnter(e, i); return; }
   if (S.tool === 'cbox') { cbDown(e, cv, i, pt); return; }
   if (S.tool === 'tr' || S.tool === 'sheet') { eDown(e, cv, i, pt); return; }
@@ -3363,7 +3429,7 @@ function onUp(e) {
   else {
     const item = S.live.item; let keep = true;
     if (st.tool !== 'pen' && Math.abs(item.p[1][0] - item.p[0][0]) < 3) keep = false;
-    if (penFlick(st)) keep = false;
+    if (penFlick(st, item)) keep = false;
     if (keep) { const a = (S.ann[st.i] ||= []); a.push(item); commit([{type: 'add', p: st.i, item, idx: a.length - 1}]); autoPan(st.i, item.p); }
   }
   S.live = null; S.stroke = null; S.ecur = null; requestDraw(st.i);
