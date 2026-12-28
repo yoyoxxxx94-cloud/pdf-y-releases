@@ -92,7 +92,8 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 .pgt{position:absolute;left:50%;transform:translateX(-50%);top:4px;z-index:6;display:flex;flex-direction:row;gap:22px;direction:ltr;opacity:.5;transition:opacity .15s}
 .pgt:active,.pgt:focus-within,.page.picked .pgt{opacity:1}
 .pgt button{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(15,118,110,.45);background:rgba(255,255,255,.8);color:#0f766e;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:0;position:relative}
-.pgt .pgall svg,.pgt .pgc svg,.pgt .pgs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pgt .pgd{color:#b91c1c;border-color:rgba(185,28,28,.45)}
+.pgt .pgd svg,.pgt .pgall svg,.pgt .pgc svg,.pgt .pgs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pgt .pgc.on{background:#0f766e;color:#fff;border-color:#0f766e}
 .pgt .pgs .n{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;border-radius:8px;background:#e11d48;color:#fff;font-size:10px;font-weight:800;display:none;place-items:center;padding:0 4px}
 .pgt .pgs.has .n{display:grid}
@@ -289,6 +290,8 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #focusBtn{display:none;position:fixed;left:10px;bottom:10px;z-index:45;width:46px;height:46px;border-radius:50%;background:#0f766e;color:#fff;font-size:20px;opacity:.6;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #modeBtn{flex:none;width:40px;height:38px;padding:0;border:0;border-radius:12px;font-weight:900;font-size:20px}
 #modeBtn[data-m="w"]{background:#a3d65c;color:#14361a}#modeBtn[data-m="y"]{background:#14532d;color:#fff}#modeBtn[data-m="e"]{background:#5a9e2f;color:#fff}
+/* زر 1 2 3 مثبت في ركنه بالطول: لا يزحزحه عنوان طويل ولا شاشة ضيقة */
+@media (orientation:portrait){#viewer #top{padding-left:48px}#viewer #top #modeBtn{position:absolute;left:4px;top:8px}}
 #wSend{display:none}#viewer.w #wSend{display:flex}
 #viewer.w #recBtn,#viewer.w #mvBtn,#viewer.w #fixBtn,#viewer.w #ptrBtn,#viewer.w #curBtn,#viewer.w #redoBtn,#viewer.w #menuBtn{display:none!important}
 #viewer.e #wSend{display:flex}
@@ -416,7 +419,7 @@ body.focus #focusBtn{display:block}
   /* أزرار اليسار: اللون والحجم والتسجيل */
   #colorPop:not(.hidden),#sizePop:not(.hidden),#recBar:not(.hidden){left:52px!important;right:auto!important}
   /* أزرار اليمين: الأشكال والنص والتحديد والعدسة */
-  #shapePop:not(.hidden),#objBar:not(.hidden),#txtBar:not(.hidden),#lensBar:not(.hidden){right:52px!important;left:auto!important}
+  #shapePop:not(.hidden),#objBar:not(.hidden),#txtBar:not(.hidden),#lensBar:not(.hidden){right:52px!important;left:auto!important;top:50px!important}   /* تحت زر الرجوع */
   #colorPop>*,#sizePop>*,#shapePop>*,#objBar>*,#txtBar>*,#lensBar>*,#recBar>*{flex:0 0 auto!important;margin:0!important}
   #objBar .orow,#objBar .grp,#sizePop>div:not(#szPrev),#sizePop .chips,#sizePop .row,#lensBar>span,#lensBar>div,#recBar>span.mt{display:contents!important}
   #objBar .rsz,#txtBar .rsz,#txtBar .rsc,#objBar .rsc,#txtBar .sep,#objBar .sep,#lensBar .sep{display:none!important}
@@ -501,7 +504,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=31</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=32</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1005,6 +1008,7 @@ try { navigator.storage?.persist?.(); } catch (e) {}
 
 /* ---------- أدوات مساعدة ---------- */
 const isSheet = m => !!m && (m.kind === 'notebook' || m.kind === 'exam');
+const fixedMode = m => isSheet(m) && m.paper !== 'lined' && m.paper !== 'white';   /* الورق المسطر وورقة الصورة لهما الأوضاع 1 و2 و3 مثل الملفات */
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 let toastT;
 function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); if (ms) toastT = setTimeout(() => t.classList.add('hidden'), ms); }
@@ -1050,7 +1054,7 @@ const icon = (n, extra = '') => `<svg class="ic" viewBox="0 0 24 24" ${extra}>${
 /* تصنيفات الصفحة الأولى: الكل / W / Y / E. الكتاب بلا علامة يُحسب على W لأنه يفتح عليها */
 let libCat = ''; try { libCat = localStorage.getItem('muallim-cat') || ''; } catch (e) {}
 function bookModes(b) {
-  const m = {...b.modes}; if (isSheet(b)) m.y = 1; if (b.sheets?.length || b.hasAud) m.e = 1;
+  const m = {...b.modes}; if (fixedMode(b)) m.y = 1; if (b.sheets?.length || b.hasAud) m.e = 1;
   if (!m.w && !m.y && !m.e) m.w = 1;
   return m;
 }
@@ -1373,7 +1377,7 @@ async function buildNotes(title) {         // ملف نصي صغير: نوع tex
   const metas = await dbAll('meta'), entries = [];
   for (const m of metas) {
     const ann = (await dbGet('ann', m.id)) || {}, f = isSheet(m) ? null : await dbGet('files', m.id);
-    const meta = {id: m.id, name: m.name, pages: m.pages, kind: m.kind, lastPage: m.lastPage, created: m.created, frame: m.frame, paper: m.paper, nl: m.nl, head: m.head};
+    const meta = {id: m.id, name: m.name, pages: m.pages, kind: m.kind, lastPage: m.lastPage, created: m.created, frame: m.frame, paper: m.paper, nl: m.nl, head: m.head, pg: m.pg};
     if (isSheet(m)) meta.cover = m.cover;
     entries.push({meta, ann, fsize: f ? f.size : 0});
   }
@@ -1485,20 +1489,24 @@ function drawNb(x, sc, i) {
   x.fillStyle = '#6b7280'; x.font = '11px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText(String(i + 1), NB_W / 2, 799);
   x.restore();
 }
+/* الورق المسطر: ملف واحد قد يجمع صفحات بعنوان وصفحات تكملة، و meta.pg يقول نوع كل صفحة */
+function pageMeta(meta, i) { if (!meta || !meta.pg) return meta; const head = !!meta.pg[i]; return {...meta, head, nl: head ? 17 : 18}; }
 function sheetRules(meta) {                  // مواضع الأسطر: تُستعمل في الرسم وفي التقاط الكتابة على السطر
   if (!meta || !(meta.kind === 'notebook' || meta.kind === 'exam')) return null;
   const pp = meta.paper || (meta.kind === 'notebook' ? 'classic' : 'white');
   if (pp === 'blue' || pp === 'green') { const n = Math.max(8, Math.min(40, meta.nl || 22)), y0 = 78, y1 = NB_H - 66; return {ys: Array.from({length: n}, (_, k) => y0 + k * (y1 - y0) / (n - 1)), x1: 34, x2: NB_W - 34, col: pp === 'blue' ? '#c4e1f3' : '#cfe8c1'}; }
-  if (pp === 'lined') { const n = Math.max(1, Math.min(40, meta.nl || 15)); const top = meta.head ? 106 : 24; return {ys: Array.from({length: n}, (_, k) => top + (k + 1) * (NB_H - 24 - top) / (n + 1)), x1: 34, x2: NB_W - 34, col: '#8a94a3'}; }
+  if (pp === 'lined') { const n = Math.max(1, Math.min(40, meta.nl || 15)); const top = meta.head ? 92 : 10; return {ys: Array.from({length: n}, (_, k) => top + (k + 1) * (NB_H - 10 - top) / (n + 1)), x1: 20, x2: NB_W - 20, col: '#8a94a3'}; }
   if (pp === 'classic') { const y0 = 176, y1 = 748; return {classic: true, ys: Array.from({length: NB_LINES}, (_, k) => y0 + k * (y1 - y0) / (NB_LINES - 1))}; }
   return null;
 }
-function drawSheet(x, sc, i, meta) {          // ورقة الاختبار: بيضاء تمامًا مع إطار حواف ثابت (يمكن إخفاؤه)
+function drawSheet(x, sc, i, meta) {
+  meta = pageMeta(meta, i);
+            // ورقة الاختبار: بيضاء تمامًا مع إطار حواف ثابت (يمكن إخفاؤه)
   const R = sheetRules(meta), plain = meta && (meta.kind === 'exam' || (meta.paper && meta.paper !== 'classic'));
   if (plain) {
     x.save(); x.scale(sc, sc); x.fillStyle = '#fff'; x.fillRect(0, 0, NB_W, NB_H);
     if (R && !R.classic) { x.strokeStyle = R.col; x.lineWidth = .9; x.beginPath(); for (const y of R.ys) { x.moveTo(R.x1, y); x.lineTo(R.x2, y); } x.stroke(); }
-    if ((meta.kind === 'exam' && meta.frame !== false) || meta.paper === 'lined') { x.strokeStyle = meta.paper === 'lined' ? RED : '#222'; x.lineWidth = 1.4; x.strokeRect(24, 24, NB_W - 48, NB_H - 48); }
+    if ((meta.kind === 'exam' && meta.frame !== false) || meta.paper === 'lined') { x.strokeStyle = meta.paper === 'lined' ? RED : '#222'; x.lineWidth = 1.4; const m = meta.paper === 'lined' ? 10 : 24; x.strokeRect(m, m, NB_W - 2 * m, NB_H - 2 * m); }
     if (meta.head) drawHead(x);
     if (meta.paper === 'lined') drawNum(x, i);
     else if (meta.kind === 'notebook') { x.fillStyle = '#6b7280'; x.font = '11px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText(String(i + 1), NB_W / 2, NB_H - 26); }
@@ -1506,17 +1514,17 @@ function drawSheet(x, sc, i, meta) {          // ورقة الاختبار: بي
   } else drawNb(x, sc, i);
 }
 function drawHead(x) {                        // خانة الموضوع واليوم والتاريخ أعلى الورق المسطر
-  x.save(); x.strokeStyle = RED; x.lineWidth = 1.4; x.beginPath(); x.moveTo(24, 106); x.lineTo(NB_W - 24, 106); x.stroke();
+  x.save(); x.strokeStyle = RED; x.lineWidth = 1.4; x.beginPath(); x.moveTo(10, 92); x.lineTo(NB_W - 10, 92); x.stroke();
   x.fillStyle = '#111'; x.font = 'bold 15px sans-serif'; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
-  x.fillText('الموضوع:', NB_W - 40, 60); x.fillText('اليوم:', NB_W - 40, 92);
-  x.fillText('التاريخ:        /        /        ١٤ هـ', 240, 92);
+  x.fillText('الموضوع:', NB_W - 26, 46); x.fillText('اليوم:', NB_W - 26, 78);
+  x.fillText('التاريخ:        /        /        ١٤ هـ', 226, 78);
   const dots = (x1, x2, y) => { x.fillStyle = '#c9ced6'; for (let px = x1; px <= x2; px += 4.5) x.fillRect(px, y - 1, 1.2, 1.2); };   /* نقاط خفيفة للكتابة */
-  const r = NB_W - 46; dots(40, r - x.measureText('الموضوع:').width, 61); dots(r - x.measureText('اليوم:').width - 160, r - x.measureText('اليوم:').width, 93);
+  const r = NB_W - 32; dots(26, r - x.measureText('الموضوع:').width, 47); dots(r - x.measureText('اليوم:').width - 170, r - x.measureText('اليوم:').width, 79);
   x.restore();
 }
 function drawNum(x, i) {                     // مربع صغير للترقيم أسفل الورق المسطر
-  x.save(); x.fillStyle = '#fff'; x.strokeStyle = RED; x.lineWidth = 1.4; x.fillRect(NB_W / 2 - 13, NB_H - 35, 26, 22); x.strokeRect(NB_W / 2 - 13, NB_H - 35, 26, 22);
-  x.fillStyle = '#111'; x.font = 'bold 12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText(String(i + 1), NB_W / 2, NB_H - 23.5);
+  x.save(); x.fillStyle = '#fff'; x.strokeStyle = RED; x.lineWidth = 1.4; x.fillRect(NB_W / 2 - 13, NB_H - 19, 26, 17); x.strokeRect(NB_W / 2 - 13, NB_H - 19, 26, 17);
+  x.fillStyle = '#111'; x.font = 'bold 12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText(String(i + 1), NB_W / 2, NB_H - 10);
   x.restore();
 }
 function makeNotebookDoc(meta) {
@@ -1541,24 +1549,34 @@ function paperIcon(head) {                    // صورة مصغرة للورق�
     + '<path d="' + ys.map(y => `M6 ${y}h34`).join('') + '" stroke="#8a94a3" stroke-width="1.4"/></svg>';
 }
 function createNotebook() {                     // ورق مسطر A4: مع الموضوع (17 سطرًا) أو عادي (18)، وتحت كل أيقونة عدد الأوراق
-  if (libCat && libCat !== 'y') libCat = '';      /* الدفاتر على الوضع 2 */
   for (const i of $('#nbDlg').querySelectorAll('input')) i.value = '';
   $('#nbDlg').classList.remove('hidden');
 }
 const nbNum = id => { const t = $(id).value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); return t ? parseInt(t, 10) : 0; };
-async function makeLined(head, pages, at) {
-  const look = {kind: 'notebook', paper: 'lined', nl: head ? 17 : 18, head};
+async function makeLined(h, n) {                /* h صفحات بعنوان أولًا، ثم n صفحات تكملة، في ملف واحد */
+  const pg = [...Array(h).fill(1), ...Array(n).fill(0)];
+  const look = {kind: 'notebook', paper: 'lined', nl: h ? 17 : 18, head: !!h, pg};
   const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, look);
   const id = uid(); await dbPut('ann', {}, id);
-  await dbPut('meta', {id, name: head ? 'ورق مسطر بالموضوع' : 'ورق مسطر', ...look, pages, cover: cv.toDataURL('image/jpeg', .72), created: at, opened: at, lastPage: 0, zoom: 1, horiz: false});
+  await dbPut('meta', {id, name: h ? 'ورق مسطر بالموضوع' : 'ورق مسطر', ...look, pages: h + n, cover: cv.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(libCat ? {modes: {[libCat]: 1}} : {})});   /* يبقى في التصنيف المفتوح */
+}
+/* حذف صفحة من الورق المسطر: الأرقام تتجدّد من ترتيب الصفحات */
+async function delLinedPage(i) {
+  if (S.book.pages < 2) { toast('هذه آخر صفحة، احذف الملف كله من المكتبة'); return; }
+  if (!await ask({title: 'حذف الصفحة ' + (i + 1), msg: 'تُحذف الصفحة وما كتبته عليها.', ok: 'حذف', danger: true})) return;
+  const id = S.book.id, md = S.w ? 'w' : S.e ? 'e' : 'y'; await closeBook();
+  const meta = await dbGet('meta', id), ann = (await dbGet('ann', id)) || {}, out = {};
+  for (const k in ann) { const n = +k; if (n !== i) out[n > i ? n - 1 : n] = ann[k]; }
+  const pg = meta.pg || Array(meta.pages).fill(meta.head ? 1 : 0); pg.splice(i, 1);
+  Object.assign(meta, {pg, pages: pg.length, lastPage: Math.min(i, pg.length - 1), view: null, head: !!pg[0]});
+  const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, meta); meta.cover = cv.toDataURL('image/jpeg', .72);
+  await dbPut('ann', out, id); await dbPut('meta', meta); tearSound(); await openBook(id); applyMode(md); setTool('hand'); layout(true);
 }
 async function createLined() {                  /* «إنشاء»: يصنع ما كُتب عدده تحت الأيقونتين معًا */
   const h = nbNum('#nbCountH'), n = nbNum('#nbCountP');
   if (!(h >= 0 && h <= 100 && n >= 0 && n <= 100) || !(h + n)) { toast('اكتب عدد الأوراق (من 1 إلى 100) تحت الأيقونة'); return; }
   $('#nbDlg').classList.add('hidden');
-  const at = Date.now();
-  if (n) await makeLined(false, n, at);
-  if (h) await makeLined(true, h, at + 1);
+  await makeLined(h, n);
   showLibrary();
 }
 $('#nbIconH').innerHTML = paperIcon(true) + '<span>مع الموضوع</span>'; $('#nbIconP').innerHTML = paperIcon(false) + '<span>عادي</span>';
@@ -1571,7 +1589,7 @@ async function createImageDoc() {
   inp.click();
 }
 async function importImages(files) {
-    if (!files.length) return; let ok = 0;
+    if (!files.length) return; let ok = 0, last = null;
     for (const f of files) {
       try {
         const url = URL.createObjectURL(f), im = document.createElement('img'); await new Promise((res, no) => { im.onload = res; im.onerror = no; im.src = url; });
@@ -1582,9 +1600,15 @@ async function importImages(files) {
         const nm = (f.name || 'صورة').replace(/\.[^.]+$/, '') || 'صورة', id = uid(), th = document.createElement('canvas'), ts = 280 / NB_W; th.width = 280; th.height = Math.round(NB_H * ts);
         const t2 = th.getContext('2d'); t2.fillStyle = '#fff'; t2.fillRect(0, 0, th.width, th.height); t2.drawImage(cv, (NB_W - w) / 2 * ts, (NB_H - h) / 2 * ts, w * ts, h * ts);
         await dbPut('ann', {0: [item]}, id);
-        await dbPut('meta', {id, name: nm, kind: 'notebook', paper: 'white', pages: 1, cover: th.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false});
-        ok++;
+        await dbPut('meta', {id, name: nm, kind: 'notebook', paper: 'white', pages: 1, cover: th.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(libCat ? {modes: {[libCat]: 1}} : {})});
+        ok++; last = id;
       } catch (e) {}
+    }
+    if (ok === 1) {                               /* صورة واحدة: تُفتح مباشرة ومقابضها ظاهرة */
+      await openBook(last);
+      const it = S.book && (S.ann[0] || [])[0];
+      if (it && it.t === 'img') { setTool('shape'); S.sel = {i: 0, item: it}; requestDraw(0); updateObjBar(); toast('اسحب الصورة لرفعها أو إنزالها، والمربعات لتعريضها وتطويلها وتكبيرها', 4500); }
+      return;
     }
     await showLibrary(); toast(ok ? (ok === 1 ? 'أُضيفت الصورة إلى المكتبة' : 'أُضيفت ' + ok + ' صور إلى المكتبة') : 'تعذّر فتح الصورة');
 }
@@ -1594,7 +1618,7 @@ async function addNotebookPage() {
   const n = Math.max(0, Math.min(50, parseInt(v, 10) || 0)); if (!n) return;
   const first = S.doc.numPages;
   for (let k = 0; k < n; k++) { const P = makePage(S.doc.numPages++, NB_W, NB_H); sizeEl(P); S.io.observe(P.el); }
-  S.book.pages = S.doc.numPages; $('#pgTot').textContent = '/ ' + S.doc.numPages; $('#pgIn').max = S.doc.numPages;
+  if (S.book.pg) S.book.pg.push(...Array(n).fill(0)); S.book.pages = S.doc.numPages; $('#pgTot').textContent = '/ ' + S.doc.numPages; $('#pgIn').max = S.doc.numPages;
   scheduleMeta(); setTimeout(() => scrollToPage(first), 50); toast(n === 1 ? 'أُضيفت صفحة' : `أُضيفت ${n} صفحات`);
 }
 
@@ -2003,8 +2027,10 @@ function makePage(i, w, h) {
   el.append(base, pdf, binkc, ink);
   const pgt = document.createElement('div'); pgt.className = 'pgt'; pgt.innerHTML = '<button class="pgc" data-a="c" title="تحديد الصفحة للإرسال"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.5 7"/></svg></button><button class="pgall" data-a="all" title="تحديد كل الصفحات"><svg viewBox="0 0 24 24"><path d="M1.5 12.5l4.5 4.5L14 8.5"/><path d="M9.5 15.5l1.5 1.5L21 7"/></svg></button><button class="pgs" data-a="s" title="إرسال الملف كله، أو الصفحات المحدّدة"><svg viewBox="0 0 24 24">' + IC.share + '</svg><span class="n"></span></button>';
   pgt.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
-  pgt.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); if (b.dataset.a === 'c') pickToggle(i + 1); else if (b.dataset.a === 'all') pickAll(); else sharePages(i + 1); });
-  if (!isSheet(S.book)) el.append(pgt);   /* علامتا التحديد والإرسال للكتب فقط، لا للدفاتر وأوراق الاختبار */
+  pgt.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); if (b.dataset.a === 'd') delLinedPage(i); else if (b.dataset.a === 'c') pickToggle(i + 1); else if (b.dataset.a === 'all') pickAll(); else sharePages(i + 1); });
+  if (S.book.paper === 'lined') { const d = document.createElement('button'); d.className = 'pgd'; d.dataset.a = 'd'; d.title = 'حذف الصفحة'; d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>'; pgt.append(d); }
+  if (S.book.paper === 'lined' && pageMeta(S.book, i).head) pgt.style.top = '12%';   /* تحت الترويسة، فلا تغطي «الموضوع» */
+  if (!isSheet(S.book) || S.book.paper === 'lined') el.append(pgt);   /* علامتا التحديد والإرسال للكتب فقط، لا للدفاتر وأوراق الاختبار */
   pagesEl.append(el);
   const P = {el, pdf, ink, base, binkc, w, h, gen: -1, task: null}; S.pages.push(P); return P;
 }
@@ -2031,7 +2057,7 @@ async function openBook(id) {
     eSizes(v.height);
     S.io?.disconnect();
     S.io = new IntersectionObserver(onIntersect, {root: scroller, rootMargin: '100% 100% 100% 100%'});
-    applyMode(isSheet(meta) ? 'y' : libCat || (meta.mode === 'e' ? 'e' : 'w')); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
+    applyMode(fixedMode(meta) ? 'y' : libCat || (meta.mode === 'e' ? 'e' : 'w')); setTool('hand'); applyOrientation(); layout(false); S.opening = true; if (!applyView(meta.view)) scrollToPage(S.cur); setTimeout(() => { S.opening = false; }, 800); updatePageUI(); updateUndoUI();
     toast('', 1); eBadges();
   } catch (e) { console.error(e); toast('تعذّر فتح الكتاب'); showLibrary(); }
 }
@@ -2609,13 +2635,22 @@ function hitShape(it, pt, tol) {
   return pt.x >= b.x - tol && pt.x <= b.x + b.w + tol && pt.y >= b.y - tol && pt.y <= b.y + b.h + tol;
 }
 function findShape(i, pt) { const a = S.ann[i] || [], tol = 10 / S.scale; for (let k = a.length - 1; k >= 0; k--) if (SHAPE_T.has(a[k].t) && hitShape(a[k], pt, tol)) return a[k]; return null; }
-function onHandle(it, pt) { const b = shapeBox(it); return Math.hypot((pt.x - (b.x + b.w)) * S.scale, (pt.y - (b.y + b.h)) * S.scale) < 22; }
+function onHandle(it, pt) { if (it.t === 'img') return !!imgHandle(it, pt); const b = shapeBox(it); return Math.hypot((pt.x - (b.x + b.w)) * S.scale, (pt.y - (b.y + b.h)) * S.scale) < 22; }
+/* الصورة لها ثمانية مقابض: الأضلاع تعرّضها أو تطوّلها، والزوايا تكبّرها وتصغّرها بنفس النسبة */
+function imgHandle(it, pt) { let best = null, bd = 24; for (const [hx, hy] of HANDLES) { const d = Math.hypot((pt.x - (it.x + it.w * (hx + 1) / 2)) * S.scale, (pt.y - (it.y + it.h * (hy + 1) / 2)) * S.scale); if (d < bd) { bd = d; best = [hx, hy]; } } return best; }
+function resizeImg(it, pt, [hx, hy], o) {
+  let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h; const MIN = 24;
+  if (hx < 0) x0 = Math.min(pt.x, x1 - MIN); else if (hx > 0) x1 = Math.max(pt.x, x0 + MIN);
+  if (hy < 0) y0 = Math.min(pt.y, y1 - MIN); else if (hy > 0) y1 = Math.max(pt.y, y0 + MIN);
+  if (hx && hy) { const k = Math.max((x1 - x0) / o.w, (y1 - y0) / o.h), w = o.w * k, h = o.h * k; if (hx < 0) x0 = x1 - w; else x1 = x0 + w; if (hy < 0) y0 = y1 - h; else y1 = y0 + h; }
+  Object.assign(it, {x: round1(x0), y: round1(y0), w: round1(x1 - x0), h: round1(y1 - y0)});
+}
 function resizeTo(it, pt) {
   if (it.t === 'shade' || it.t === 'tbl' || it.t === 'circ' || it.t === 'sq') { it.w = Math.max(10, round1(pt.x - it.x)); it.h = Math.max(6, round1(pt.y - it.y)); }
   else if (it.t === 'line') it.len = Math.max(10, round1(it.v ? pt.y - it.y : pt.x - it.x));
   else if (it.t === 'nafes') it.d = Math.max(8, round1((pt.x - it.x) / (4 + 3 * NAF_GAP)));
 }
-const RKEYS = {tbl: ['w', 'h'], shade: ['w', 'h'], line: ['len'], nafes: ['d'], circ: ['w', 'h'], sq: ['w', 'h']};
+const RKEYS = {img: ['x', 'y', 'w', 'h'], tbl: ['w', 'h'], shade: ['w', 'h'], line: ['len'], nafes: ['d'], circ: ['w', 'h'], sq: ['w', 'h']};
 
 /* ----- تثبيت النص داخل الجدول: موضعه وحجمه نسبةً إلى الجدول فيتبعه عند التحريك والتكبير ----- */
 function pinTbl(it) {
@@ -2695,8 +2730,9 @@ function drawInk(i) {
   if (S.sel && S.sel.i === i && (S.ann[i] || []).includes(S.sel.item) && !S.hid.has(S.sel.item)) {
     const it = S.sel.item, isS = SHAPE_T.has(it.t), b = isS ? shapeBox(it) : textBox(it), pd = (isS ? 6 : 4) / sc * g.d, u = g.d / sc;
     x.save(); x.globalAlpha = 1; x.strokeStyle = it.pin ? '#d97706' : '#0f766e'; x.lineWidth = 1.6 * u; x.setLineDash([6 * u, 4 * u]); x.strokeRect(b.x - pd, b.y - pd, b.w + 2 * pd, b.h + 2 * pd);
-    if (isS) { x.setLineDash([]); x.fillStyle = '#0f766e'; const hs = 11 * u; x.fillRect(b.x + b.w - hs / 2, b.y + b.h - hs / 2, hs, hs); }
-    drawBadge(x, b.x + b.w + pd, b.y - pd, u);
+    if (it.t === 'img') { x.setLineDash([]); const hs = 12 * u; for (const [hx, hy] of HANDLES) { const px = b.x + b.w * (hx + 1) / 2 - hs / 2, py = b.y + b.h * (hy + 1) / 2 - hs / 2; x.fillStyle = '#fff'; x.fillRect(px, py, hs, hs); x.lineWidth = 2.4 * u; x.strokeRect(px, py, hs, hs); } }
+    else if (isS) { x.setLineDash([]); x.fillStyle = '#0f766e'; const hs = 11 * u; x.fillRect(b.x + b.w - hs / 2, b.y + b.h - hs / 2, hs, hs); }
+    drawBadge(x, b.x + b.w + pd, b.y - pd + (it.t === 'img' ? (b.y > 34 * u ? -24 : 24) * u : 0), u);
     if (!isS && it.t === 'text' && !it.pin) { x.setLineDash([]); const hs = 13 * u; for (const h of txtHandles(it)) { x.fillStyle = '#fff'; x.strokeStyle = '#0f766e'; x.lineWidth = 2.4 * u; x.fillRect(h.x - hs / 2, h.y - hs / 2, hs, hs); x.strokeRect(h.x - hs / 2, h.y - hs / 2, hs, hs); } }
     if (it.t === 'tbl' && S.sel.sub) {
       const g = tblGeom(it), sb = S.sel.sub; x.setLineDash([]);
@@ -2821,7 +2857,7 @@ const W_TOOLS = [['hand', 'تمرير'], ['pen', 'قلم'], ['ul', 'خط'], ['hl
 const SIG_ICON = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 17c3-1 6-9 8.500-9s-2 10 .500 10 3-5 4.500-5 1 3 4.500 2"/><path d="M3 21h18"/></svg>';
 function applyMode(md) {
   S.w = md === 'w'; S.e = md === 'e'; $('#viewer').classList.toggle('w', S.w); $('#viewer').classList.toggle('e', S.e);
-  const m = $('#modeBtn'); m.dataset.m = md; m.textContent = {w: '1', y: '2', e: '3'}[md]; m.style.display = isSheet(S.book) ? 'none' : '';
+  const m = $('#modeBtn'); m.dataset.m = md; m.textContent = {w: '1', y: '2', e: '3'}[md]; m.style.display = fixedMode(S.book) ? 'none' : '';
 }
 $('#modeBtn').onclick = () => {
   if (LENS.on) lensClose(false); if (REC.on) { toast('أوقف التسجيل أولًا'); return; }
@@ -2838,7 +2874,7 @@ $('#zIn').onclick = () => zoomBy(1.3); $('#zOut').onclick = () => zoomBy(1 / 1.3
   land.addEventListener('change', place); place(); }
 /* لمس توقيع موضوع سابقًا يحدّده من جديد لتحريكه أو تكبيره أو حذفه */
 $('#pages').addEventListener('click', e => {
-  if (!S.w || S.tool !== 'hand') return; const el = e.target.closest('.page'); if (!el) return; const i = +el.dataset.i, r = el.getBoundingClientRect();
+  if (S.e || S.tool !== 'hand') return; const el = e.target.closest('.page'); if (!el) return; const i = +el.dataset.i, r = el.getBoundingClientRect();
   const it = findShape(i, {x: (e.clientX - r.left) / S.scale, y: (e.clientY - r.top) / S.scale}); if (!it || it.t !== 'img') return;
   setTool('shape'); S.sel = {i, item: it}; requestDraw(i); updateObjBar();
 });
@@ -3150,7 +3186,7 @@ function erShow() {
 }
 function buildTools() {
   const tr = $('#toolRow'); tr.innerHTML = '';
-  for (const [k, label] of (S.w ? W_TOOLS : S.e ? E_TOOLS : TOOLS)) {
+  for (const [k, label] of (S.w ? W_TOOLS : S.e ? E_TOOLS.filter(t => !isSheet(S.book) || (t[0] !== 'tr' && t[0] !== 'sheet')) : TOOLS)) {   /* الورق المسطر لا نص فيه يُترجم أو يُشرح */
     const b = document.createElement('button'); b.className = 'tb' + ((S.tool === k || (k === 'lens' && LENS.on)) ? ' on' : ''); b.innerHTML = (k === 'sign' ? SIG_ICON : icon(k)) + `<span>${label}</span>`; if (k === 'sign') { b.onclick = openSign; tr.append(b); continue; }
     if (k === 'mic') { b.classList.toggle('live', !!EREC.mr); b.onclick = eMicTap; tr.append(b); continue; }
     b.onclick = () => k === 'shape' ? shapeClick() : (k === 'lens') ? ((LENS.on || S.tool === 'lens') ? (lensClose(false), setTool('hand')) : lensStart()) : (S.tool === k && k !== 'hand') ? setTool('hand') : (setTool(k), W_SIZED.has(k) && (S.w || S.e) && erShow()); tr.append(b);
@@ -3369,7 +3405,7 @@ pagesEl.addEventListener('pointerdown', e => {
       if (hd) { begin('iresize', {orig: inkSnap(isel), box: bx, hd}); return; }
       if (pt.x >= bx.x - pd && pt.x <= bx.x + bx.w + pd && pt.y >= bx.y - pd && pt.y <= bx.y + bx.h + pd) { begin('imove', {orig: inkSnap(isel)}); return; }
     }
-    if (old && old.i === i && SHAPE_T.has(old.item.t) && (S.ann[i] || []).includes(old.item)) { const sb0 = shapeBox(old.item), pd0 = 6 / S.scale; if (badgeHit(pt, sb0.x + sb0.w + pd0, sb0.y - pd0)) { $('#objBar .del')?.click(); return; } }
+    if (old && old.i === i && SHAPE_T.has(old.item.t) && (S.ann[i] || []).includes(old.item)) { const sb0 = shapeBox(old.item), pd0 = 6 / S.scale; if (badgeHit(pt, sb0.x + sb0.w + pd0, sb0.y - pd0 + (old.item.t === 'img' ? (sb0.y * S.scale > 34 ? -24 : 24) / S.scale : 0))) { $('#objBar .del')?.click(); return; } }
     let it = null, mode = 'smove';
     if (old && old.i === i && SHAPE_T.has(old.item.t) && (S.ann[i] || []).includes(old.item) && onHandle(old.item, pt)) { it = old.item; mode = 'sresize'; }
     if (!it) { const hit = findInk(i, pt); if (hit) { S.sel = null; if (old) requestDraw(old.i); setInkSel(i, clusterOf(i, hit)); begin('imove', {orig: inkSnap(S.inkSel)}); return; } }
@@ -3381,7 +3417,7 @@ pagesEl.addEventListener('pointerdown', e => {
     if (S.inkSel) { const oi = S.inkSel; S.inkSel = null; requestDraw(oi.i); }
     S.sel = (old && old.item === it) ? old : {i, item: it}; if (old && old.i !== i) requestDraw(old.i);
     const keys = mode === 'smove' ? ['x', 'y'] : RKEYS[it.t], orig = {}; keys.forEach(k => { orig[k] = it[k]; });
-    begin(mode, {orig, keys, item: it, sub: (mode === 'smove' && it.t === 'tbl') ? hitTblSub(it, pt) : null}); return;
+    begin(mode, {orig, keys, item: it, sub: (mode === 'smove' && it.t === 'tbl') ? hitTblSub(it, pt) : null, hd: (mode === 'sresize' && it.t === 'img') ? imgHandle(it, pt) : null}); return;
   }
   cv.setPointerCapture(e.pointerId);
   const st = S.stroke = {i, id: e.pointerId, tool: S.tool, start: pt, ops: [], cv, cx0: e.clientX, cy0: e.clientY, t0: e.timeStamp};
@@ -3423,7 +3459,7 @@ function onMove(e) {
       if (Math.hypot(dx, dy) * S.scale > 4) st.moved = true;
       if (st.moved) { st.item.x = round1(st.orig.x + dx); st.item.y = round1(st.orig.y + dy); }
     }
-    else if (st.tool === 'sresize') { st.moved = true; resizeTo(st.item, pt); }
+    else if (st.tool === 'sresize') { st.moved = true; if (st.hd) resizeImg(st.item, pt, st.hd, st.orig); else resizeTo(st.item, pt); }
     else if (st.tool === 'twrap') {
       const it = st.item, P = S.pages[st.i], R = st.b0.x + st.b0.w; mctx.font = fnt(it.f, it.fs);
       const mn = Math.max(20, ...it.s.split(/\s+/).map(w => mctx.measureText(w).width)) + 2, nat = blockW(it.s, it.fs, it.f);
@@ -3566,10 +3602,10 @@ function mvUp(e) {
   st.cv.onpointermove = st.cv.onpointerup = st.cv.onpointercancel = null; try { st.cv.releasePointerCapture(e.pointerId); } catch (x) {}
   S.stroke = null;
   if (st.moved) {
-    const R = sheetRules(S.book); let sdy = 0;
-    if (R && st.mv.kind === 'line') { const f = st.orig[0]; sdy = snapTextY(f.it.fs, f.it.y) - f.it.y; }
+    const R = sheetRules(pageMeta(S.book, st.i)); let sdy = 0;
+    if (R && st.mv.kind === 'line') { const f = st.orig[0]; sdy = snapTextY(f.it.fs, f.it.y, st.i) - f.it.y; }
     const ops = []; for (const o of st.orig) {
-      if (R) { if (st.mv.kind === 'line') o.it.y = round1(o.it.y + sdy); else o.it.y = snapTextY(o.it.fs, o.it.y); }
+      if (R) { if (st.mv.kind === 'line') o.it.y = round1(o.it.y + sdy); else o.it.y = snapTextY(o.it.fs, o.it.y, st.i); }
       if (o.it.x !== o.x || o.it.y !== o.y) ops.push({type: 'mod', p: st.i, item: o.it, prev: {x: o.x, y: o.y}, next: {x: o.it.x, y: o.it.y}});
     }
     if (ops.length) commit(ops);
@@ -3613,8 +3649,8 @@ function keepTaVisible(ta) {      // مرة واحدة فقط بعد ظهور ل
   if (!ta.isConnected) return; const r = ta.getBoundingClientRect(), v = scroller.getBoundingClientRect(), vv = window.visualViewport, bottom = Math.min(v.bottom, vv ? vv.offsetTop + vv.height : v.bottom);
   if (r.bottom > bottom - 12) scroller.scrollTop += r.bottom - bottom + 40; else if (r.top < v.top + 8) scroller.scrollTop -= v.top + 40 - r.top;
 }
-function snapTextY(fs, y) {                  // الكتابة على الأسطر: يلتصق أسفل الحرف بأقرب سطر
-  const R = sheetRules(S.book); if (!R) return y; const c = y + .75 * fs + .32 * fs, pitch = R.ys[1] - R.ys[0];
+function snapTextY(fs, y, i = S.cur) {                  // الكتابة على الأسطر: يلتصق أسفل الحرف بأقرب سطر
+  const R = sheetRules(pageMeta(S.book, i)); if (!R) return y; const c = y + .75 * fs + .32 * fs, pitch = R.ys[1] - R.ys[0];
   if (c < R.ys[0] - pitch || c > R.ys[R.ys.length - 1] + pitch) return y;
   let best = R.ys[0]; for (const r of R.ys) if (Math.abs(r - c) < Math.abs(best - c)) best = r; return round1(best - 1.07 * fs);
 }
@@ -3638,7 +3674,7 @@ function finishText() {
     item = {t: 'text', c: ed.color, fs: round1(fs), fs0: round1(fs), x: cr.x, y: cr.y, s, al: 'c', f: ed.f || undefined, r: isRtl(s.split('\n')[0]) ? 1 : undefined, pin: {id: t.id, u: 0, v: 0, w0: t.w, cell: {r: ed.cell.r, c: ed.cell.c}}};
     const e = effText(item); item.x = round1(e.x); item.y = round1(e.y); item.pin.u = (e.x - t.x) / t.w; item.pin.v = (e.y - t.y) / t.h;
   } else {
-    const R = sheetRules(S.book), lines = s.split('\n');
+    const R = sheetRules(pageMeta(S.book, ed.i)), lines = s.split('\n');
     if (R && lines.length > 1) {                                                              // ورقة مسطّرة: كل سطر مكتوب يصير سطرًا مستقلًا على خط
       const pitch = R.ys[1] - R.ys[0], ops = []; let first = null;
       lines.forEach((ln, k) => {
@@ -4358,10 +4394,11 @@ async function buildVectorPdf(list, msg) {
       page = out.addPage([NB_W, NB_H]); box = {x0: 0, y0: 0, h: NB_H};
       if (S.book.kind === 'exam' || (S.book.paper && S.book.paper !== 'classic')) {
         page.drawRectangle({x: 0, y: 0, width: NB_W, height: NB_H, color: L.rgb(1, 1, 1)});
-        { const R = sheetRules(S.book); if (R && !R.classic) for (const y of R.ys) page.drawLine({start: {x: R.x1, y: NB_H - y}, end: {x: R.x2, y: NB_H - y}, thickness: .9, color: hexRgb(L, R.col)}); }
-        if ((S.book.kind === 'exam' && S.book.frame !== false) || S.book.paper === 'lined') page.drawRectangle({x: 24, y: 24, width: NB_W - 48, height: NB_H - 48, borderColor: S.book.paper === 'lined' ? hexRgb(L, RED) : L.rgb(.13, .13, .13), borderWidth: 1.4});
-        if (S.book.head) { const sc = 6, cv = document.createElement('canvas'); cv.width = NB_W * sc; cv.height = 110 * sc; const x = cv.getContext('2d'); x.scale(sc, sc); drawHead(x); page.drawImage(await out.embedPng(cv.toDataURL('image/png')), {x: 0, y: NB_H - 110, width: NB_W, height: 110}); cv.width = cv.height = 0; }
-        if (S.book.paper === 'lined') { const sc = 6, cv = document.createElement('canvas'); cv.width = 40 * sc; cv.height = 34 * sc; const x = cv.getContext('2d'); x.scale(sc, sc); x.translate(20 - NB_W / 2, 40 - NB_H); drawNum(x, n - 1); page.drawImage(await out.embedPng(cv.toDataURL('image/png')), {x: NB_W / 2 - 20, y: 6, width: 40, height: 34}); cv.width = cv.height = 0; }
+        const pm = pageMeta(S.book, n - 1);
+        { const R = sheetRules(pm); if (R && !R.classic) for (const y of R.ys) page.drawLine({start: {x: R.x1, y: NB_H - y}, end: {x: R.x2, y: NB_H - y}, thickness: .9, color: hexRgb(L, R.col)}); }
+        if ((S.book.kind === 'exam' && S.book.frame !== false) || S.book.paper === 'lined') page.drawRectangle({x: pm.paper === 'lined' ? 10 : 24, y: pm.paper === 'lined' ? 10 : 24, width: NB_W - (pm.paper === 'lined' ? 20 : 48), height: NB_H - (pm.paper === 'lined' ? 20 : 48), borderColor: S.book.paper === 'lined' ? hexRgb(L, RED) : L.rgb(.13, .13, .13), borderWidth: 1.4});
+        if (pm.head) { const sc = 6, cv = document.createElement('canvas'); cv.width = NB_W * sc; cv.height = 110 * sc; const x = cv.getContext('2d'); x.scale(sc, sc); drawHead(x); page.drawImage(await out.embedPng(cv.toDataURL('image/png')), {x: 0, y: NB_H - 110, width: NB_W, height: 110}); cv.width = cv.height = 0; }
+        if (S.book.paper === 'lined') { const sc = 6, cv = document.createElement('canvas'); cv.width = 40 * sc; cv.height = 34 * sc; const x = cv.getContext('2d'); x.scale(sc, sc); x.translate(20 - NB_W / 2, 34 - NB_H); drawNum(x, n - 1); page.drawImage(await out.embedPng(cv.toDataURL('image/png')), {x: NB_W / 2 - 20, y: 0, width: 40, height: 34}); cv.width = cv.height = 0; }
       } else {
       page.drawRectangle({x: 0, y: 0, width: NB_W, height: NB_H, color: L.rgb(1, .996, .976)});
       for (const l of nbLayout().sh) page.drawLine({start: {x: l.x1, y: NB_H - l.y1}, end: {x: l.x2, y: NB_H - l.y2}, thickness: l.w, color: l.c ? hexRgb(L, l.c) : L.rgb(.23, .23, .23), lineCap: L.LineCapStyle.Projecting});
