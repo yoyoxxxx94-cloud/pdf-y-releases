@@ -95,6 +95,8 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 #zbtns,#zIn,#zOut{display:none!important}   /* التكبير بإصبعين */
 .pgt:active,.pgt:focus-within,.page.picked .pgt{opacity:1}
 .pgt button{width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(15,118,110,.45);background:rgba(255,255,255,.8);color:#0f766e;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:0;position:relative}
+.pgt .pgarr{width:26px;height:26px;display:grid;place-items:center;color:#0f766e;opacity:.75}
+.pgt .pgr svg,.pgt .pgarr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pgt .pgd{color:#b91c1c;border-color:rgba(185,28,28,.45)}
 .pgt .pgd svg,.pgt .pgall svg,.pgt .pgc svg,.pgt .pgs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pgt .pgc.on{background:#0f766e;color:#fff;border-color:#0f766e}
@@ -230,7 +232,8 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #roGrid button img{width:100%;display:block}#roGrid button.on{border-color:#0f766e;box-shadow:0 0 0 3px #2dd4bf}
 #roGrid button .lpNum{position:absolute;bottom:3px;left:50%;transform:translateX(-50%)}
 #roDlg .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}#roDlg .bar .btn{justify-content:center;height:42px}
-#mgBusy{z-index:80;background:#f1f5f9;font-weight:700}
+#mgBusy{z-index:80;background:rgba(15,23,42,.25);font-weight:700}#mgBusy>*{background:#fff;border-radius:12px;padding:12px 18px}
+body.quiet #viewer{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none}
 #lpDlg .box,#mgDlg .box{background:#fff;border-radius:14px;padding:12px;width:min(280px,100%);display:flex;flex-direction:column;gap:7px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #lpDlg h3,#mgDlg h3{margin:0 0 3px;font-size:15px;overflow-wrap:anywhere}#lpDlg .btn,#mgDlg .btn{justify-content:center;height:38px}
 #mgDlg select,#mgDlg input{width:100%;height:36px;font:inherit;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:0 6px}#mgDlg input{text-align:center}#mgDlg small{color:#64748b;text-align:center}
@@ -524,7 +527,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=37</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=38</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -661,10 +664,10 @@ body.focus #focusBtn{display:block}
   <div id="expParts" class="btns"></div>
   <div class="btns"><button class="btn hidden" id="expMk">إنشاء الملف وإرساله</button><button class="btn sec hidden" id="expSv">حفظ على الجهاز</button><button class="btn sec hidden" id="expImg">🖼 إرسال كصورة</button><button class="btn" id="expGo">تجهيز الملف</button><button class="btn hidden" id="expShare">مشاركة</button><button class="btn hidden" id="expSave">حفظ على الجهاز</button><button class="btn ghost" id="expClose">إغلاق</button></div>
 </div></div>
-<div id="lpDlg" class="hidden"><div class="box"><h3></h3><button class="btn" id="lpMerge">🔗 دمج</button><button class="btn" id="lpOrder">↕ إعادة ترتيب الصفحات</button><button class="btn danger" id="lpDel">🗑 حذف</button><button class="btn ghost" id="lpNo">إلغاء</button></div></div>
+<div id="lpDlg" class="hidden"><div class="box"><h3></h3><button class="btn" id="lpMerge">🔗 دمج</button><button class="btn danger" id="lpDel">🗑 حذف</button><button class="btn ghost" id="lpNo">إلغاء</button></div></div>
 <div id="mgDlg" class="hidden"><div class="box"><h3 id="mgTitle"></h3><label for="mgAt">إلى رقم:</label><input id="mgAt" inputmode="numeric" autocomplete="off"><small id="mgHint"></small><button class="btn" id="mgOk">دمج</button><button class="btn ghost" id="mgNo">إلغاء</button></div></div>
 <div id="roDlg" class="hidden"><h3></h3><small>اضغط الصفحة، ثم اضغط المكان الذي تريده لها</small><div id="roGrid"></div><div class="bar"><button class="btn" id="roOk">حفظ الترتيب</button><button class="btn ghost" id="roNo">إلغاء</button></div></div>
-<div id="mgBusy" class="hidden"><div>جارٍ الدمج…</div></div>
+<div id="mgBusy" class="hidden"><div>لحظة…</div></div>
 <div id="nbDlg" class="hidden"><div class="box">
   <h3>ورق مسطر</h3>
   <div class="two">
@@ -1144,8 +1147,6 @@ function numTitle(h, pre, b) {
 function cardMenu(b, del) {
   const d = $('#lpDlg'); numTitle(d.querySelector('h3'), '', b);
   $('#lpMerge').onclick = () => { d.classList.add('hidden'); mergeAsk(b); };
-  const ro = $('#lpOrder'); ro.style.display = b.pages > 1 && (!b.kind || b.paper === 'lined') ? '' : 'none';
-  ro.onclick = () => { d.classList.add('hidden'); orderAsk(b); };
   $('#lpDel').onclick = () => { d.classList.add('hidden'); del(); };
   $('#lpNo').onclick = () => d.classList.add('hidden');
   d.classList.remove('hidden');
@@ -1167,10 +1168,11 @@ async function mergeAsk(src) {
   dlg.classList.remove('hidden'); at.focus();
 }
 /* نسخة PDF من ملف بكل ما كُتب عليه */
+const bakeOpen = async () => await (await buildVectorPdf(S.pages.map((_, k) => k + 1), {set textContent(t) { toast(t, 0); }})).arrayBuffer();
 async function asPdf(id) {
-  await openBook(id);
-  try { return await (await buildVectorPdf(S.pages.map((_, k) => k + 1), {set textContent(t) { toast(t, 0); }})).arrayBuffer(); }
-  finally { await closeBook(); }
+  S.quiet = true; document.body.classList.add('quiet');
+  try { await openBook(id); try { return await bakeOpen(); } finally { await closeBook(); } }
+  finally { S.quiet = false; document.body.classList.remove('quiet'); }
 }
 /* تُضاف كل صفحات src في آخر الملف to فيبقى برقمه واسمه. الصورة أو الورق المسطر يصير PDF. ويبقى src كما هو */
 async function mergeInto(srcId, toId) {
@@ -1188,18 +1190,24 @@ async function mergeInto(srcId, toId) {
     bytes = await doc.save();
     Object.assign(meta, {pages: n + k, lastPage: before.length, view: null});
     await dbPut('files', new Blob([bytes], {type: 'application/pdf'}), meta.id); await dbPut('ann', ann, meta.id); await dbPut('meta', meta); S._srcPdf = null;
-    await openBook(meta.id); toast(`دُمج ✓ أُضيف من صفحة ${p}`, 3000);
+    const spots = [document.scrollingElement, $('#lib'), $('#grid')], at = spots.map(e => e.scrollTop);
+    await showLibrary(); spots.forEach((e, i) => e.scrollTop = at[i]); toast('دُمج ✓', 3000);
   } catch (e) { console.error(e); toast('تعذّر الدمج'); }
   finally { busy.classList.add('hidden'); }
 }
 /* ----- إعادة ترتيب صفحات الملف: صور مصغرة، اضغط الصفحة ثم مكانها ----- */
 let roTask = null;
 function roClose() { $('#roDlg').classList.add('hidden'); $('#roGrid').innerHTML = ''; if (roTask) roTask.destroy(); roTask = null; }
+async function orderOpen() {
+  if (REC.on) { toast('أوقف التسجيل أولًا'); return; }
+  finishText(); await saveNow(); await saveMeta();
+  await orderAsk(S.book);
+}
 async function orderAsk(b) {
   const busy = $('#mgBusy'), grid = $('#roGrid'); busy.classList.remove('hidden');
   try {
     let meta = await dbGet('meta', b.id);
-    const bytes = meta.kind ? await asPdf(b.id) : await (await dbGet('files', b.id)).arrayBuffer();
+    const bytes = meta.kind ? await bakeOpen() : await (await dbGet('files', b.id)).arrayBuffer();
     const task = pdfjsLib.getDocument({data: new Uint8Array(bytes.slice(0))}), doc = await task.promise, n = doc.numPages;
     grid.innerHTML = ''; roTask = task;
     const cards = [];
@@ -1214,7 +1222,13 @@ async function orderAsk(b) {
     });
     number(); numTitle($('#roDlg h3'), '', b);
     $('#roNo').onclick = roClose;
-    $('#roOk').onclick = async () => { const ord = [...grid.children].map(c => +c.dataset.r); roClose(); if (ord.some((r, i) => r !== i + 1)) await orderSave(b.id, ord); };
+    $('#roOk').onclick = async () => { const ord = [...grid.children].map(c => +c.dataset.r); roClose(); if (!ord.some((r, i) => r !== i + 1)) return;
+      /* نحفظ ونعود إلى الملف نفسه دون المرور بالمكتبة */
+      const md = S.w ? 'w' : S.e ? 'e' : 'y';
+      busy.classList.remove('hidden'); S.keep = true;
+      try { await closeBook(); await orderSave(b.id, ord); await openBook(b.id); applyMode(md); setTool('hand'); layout(true); }
+      finally { S.keep = false; busy.classList.add('hidden'); }
+    };
     $('#roDlg').classList.remove('hidden'); busy.classList.add('hidden');
     for (let r = 1; r <= n && roTask === task; r++) {        /* الصور المصغرة واحدة بعد واحدة */
       const pg = await doc.getPage(r), v = pg.getViewport({scale: 200 / pg.getViewport({scale: 1}).width}), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height;
@@ -1258,10 +1272,10 @@ async function orderSave(id, ord) {
       const pg = meta.pg || Array(n).fill(meta.head ? 1 : 0); meta.pg = ord.map(r => pg[r - 1]); meta.head = !!meta.pg[0];
       const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, meta); cover = cv.toDataURL('image/jpeg', .72);
     }
-    Object.assign(meta, {lastPage: 0, view: null}, cover ? {cover} : {});
+    Object.assign(meta, {view: null}, cover ? {cover} : {});
     if (file) await dbPut('files', file, id);
     await dbPut('ann', moved, id); await dbPut('meta', meta); S._srcPdf = null;
-    await showLibrary(); toast('حُفظ الترتيب ✓');
+    toast('حُفظ الترتيب ✓');
   } catch (e) { console.error(e); toast('تعذّر حفظ الترتيب'); }
   finally { busy.classList.add('hidden'); }
 }
@@ -2302,15 +2316,16 @@ function makePage(i, w, h) {
   el.append(base, pdf, binkc, ink);
   const pgt = document.createElement('div'); pgt.className = 'pgt'; pgt.innerHTML = '<button class="pgc" data-a="c" title="تحديد الصفحة للإرسال"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.5 7"/></svg></button><button class="pgall" data-a="all" title="تحديد كل الصفحات"><svg viewBox="0 0 24 24"><path d="M1.5 12.5l4.5 4.5L14 8.5"/><path d="M9.5 15.5l1.5 1.5L21 7"/></svg></button><button class="pgs" data-a="s" title="إرسال الملف كله، أو الصفحات المحدّدة"><svg viewBox="0 0 24 24">' + IC.share + '</svg><span class="n"></span></button>';
   pgt.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
-  pgt.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); if (b.dataset.a === 'd') delPage(i); else if (b.dataset.a === 'c') pickToggle(i + 1); else if (b.dataset.a === 'all') pickAll(); else sharePages(i + 1); });
+  pgt.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); if (b.dataset.a === 'r') orderOpen(); else if (b.dataset.a === 'd') delPage(i); else if (b.dataset.a === 'c') pickToggle(i + 1); else if (b.dataset.a === 'all') pickAll(); else sharePages(i + 1); });
   { const d = document.createElement('button'); d.className = 'pgd'; d.dataset.a = 'd'; d.title = 'حذف الصفحة'; d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>'; pgt.append(d); }
+  if (S.book.pages > 1 && (!S.book.kind || S.book.paper === 'lined')) { const r = document.createElement('button'); r.className = 'pgr'; r.dataset.a = 'r'; r.title = 'إعادة ترتيب الصفحات'; r.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg>'; pgt.append(r); }
+  { const a = document.createElement('span'); a.className = 'pgarr'; a.title = 'الأزرار للصفحة التي تحتها'; a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg>'; pgt.prepend(a); }
   if (!isSheet(S.book) || S.book.paper === 'lined' || S.book.paper === 'white') { el.append(pgt); el.classList.add('hasbar'); }   /* للكتب والورق المسطر وورقة الصورة، لا لبقية الدفاتر */
   pagesEl.append(el);
   const P = {el, pdf, ink, base, binkc, w, h, gen: -1, task: null}; S.pages.push(P); return P;
 }
 async function openBook(id) {
-  countOpen(id);
-  toast('جارٍ فتح الكتاب…', 0);
+  if (!S.quiet) { countOpen(id); toast('جارٍ فتح الكتاب…', 0); }
   try {
     const meta = await dbGet('meta', id);
     S.ann = (await dbGet('ann', id)) || {};
@@ -2323,7 +2338,7 @@ async function openBook(id) {
     S.book = meta; meta.opened = Date.now();
     S.zoom = Math.max(1, meta.zoom || 1); S.horiz = !!meta.horiz; S.cur = Math.min(meta.lastPage || 0, S.doc.numPages - 1);
     S.undo = []; S.redo = [];
-    $('#lib').classList.add('hidden'); $('#viewer').classList.remove('hidden'); try { wheelShow(); } catch (e) {}
+    if (!S.quiet) $('#lib').classList.add('hidden'); $('#viewer').classList.remove('hidden'); try { wheelShow(); } catch (e) {}
     $('#bookTitle').textContent = meta.name; $('#pgTot').textContent = '/ ' + S.doc.numPages; $('#pgIn').max = S.doc.numPages;
     const p1 = await S.doc.getPage(1); const v = p1.getViewport({scale: 1});
     pagesEl.innerHTML = ''; S.pages = []; S.visible.clear(); S.pick = new Set();
@@ -2341,11 +2356,11 @@ async function closeBook() {
   if (REC.on) recStop(); REC.armed = false; renderRecBar();
   if (S.focus) setFocus(false);
   eRecStop(); setTool('hand'); $('#sigDlg').classList.add('hidden');       /* حتى لا يبقى شريط العنصر المحدّد ظاهرًا في المكتبة */
-  finishText(); await saveNow(); await saveMeta();
+  finishText(); if (!S.quiet) { await saveNow(); await saveMeta(); }
   S.io?.disconnect(); for (const P of S.pages) P.task?.cancel();
   S.task?.destroy(); S.task = null; if (S.url) { URL.revokeObjectURL(S.url); S.url = null; } S.real = null; S.doc = null; S.book = null; S.pages = []; pagesEl.innerHTML = '';
   $('#menu').classList.add('hidden');
-  showLibrary();
+  if (S.quiet) $('#viewer').classList.add('hidden'); else if (!S.keep) showLibrary();
 }
 $('#backBtn').onclick = closeBook;
 
