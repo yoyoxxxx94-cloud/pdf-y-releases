@@ -221,6 +221,12 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #txtBar.colmode,#objBar.colmode{flex-direction:column;flex-wrap:wrap;align-content:center;justify-content:flex-start;width:max-content}#objBar.colmode .orow{display:contents}#txtBar.colmode,#objBar.colmode{overflow:auto;max-width:96vw}#txtBar.colmode .sep,#objBar.colmode .sep{display:none}#txtBar,#objBar{overflow:auto;max-height:80vh}
 @keyframes barIn{from{opacity:0;transform:translate(calc(-50% + var(--ox,0px)),calc(var(--oy,0px) + var(--sy,16px)))}to{opacity:1;transform:translate(calc(-50% + var(--ox,0px)),var(--oy,0px))}}
 .pop.anim{animation:barIn .24s cubic-bezier(.2,.8,.3,1)}
+#lpDlg,#mgDlg,#mgBusy{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:70;padding:20px}#lpDlg.hidden,#mgDlg.hidden,#mgBusy.hidden{display:none}
+#mgBusy{z-index:80;background:#f1f5f9;font-weight:700}
+#lpDlg .box,#mgDlg .box{background:#fff;border-radius:14px;padding:12px;width:min(280px,100%);display:flex;flex-direction:column;gap:7px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#lpDlg h3,#mgDlg h3{margin:0 0 3px;font-size:15px;overflow-wrap:anywhere}#lpDlg .btn,#mgDlg .btn{justify-content:center;height:38px}
+#mgDlg select,#mgDlg input{width:100%;height:36px;font:inherit;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:0 6px}#mgDlg input{text-align:center}#mgDlg small{color:#64748b;text-align:center}
+#grid .card .tags .tNum{background:#a3d65c;color:#14532d;font-weight:800;border-radius:9px;min-width:28px;text-align:center;padding:1px 7px;font-size:14px}
 #nbDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:70;padding:20px}#nbDlg.hidden{display:none}
 #nbDlg .box{background:#fff;border-radius:14px;padding:12px;width:min(270px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #nbDlg h3{margin:0 0 8px;font-size:15px}
@@ -510,7 +516,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=35</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=36</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -647,6 +653,9 @@ body.focus #focusBtn{display:block}
   <div id="expParts" class="btns"></div>
   <div class="btns"><button class="btn hidden" id="expMk">إنشاء الملف وإرساله</button><button class="btn sec hidden" id="expSv">حفظ على الجهاز</button><button class="btn sec hidden" id="expImg">🖼 إرسال كصورة</button><button class="btn" id="expGo">تجهيز الملف</button><button class="btn hidden" id="expShare">مشاركة</button><button class="btn hidden" id="expSave">حفظ على الجهاز</button><button class="btn ghost" id="expClose">إغلاق</button></div>
 </div></div>
+<div id="lpDlg" class="hidden"><div class="box"><h3></h3><button class="btn" id="lpMerge">🔗 دمج</button><button class="btn danger" id="lpDel">🗑 حذف</button><button class="btn ghost" id="lpNo">إلغاء</button></div></div>
+<div id="mgDlg" class="hidden"><div class="box"><h3 id="mgTitle"></h3><select id="mgTo"></select><input id="mgAt" inputmode="numeric" placeholder="رقم الصفحة"><small id="mgHint"></small><button class="btn" id="mgOk">إنشاء</button><button class="btn ghost" id="mgNo">إلغاء</button></div></div>
+<div id="mgBusy" class="hidden"><div>جارٍ الدمج…</div></div>
 <div id="nbDlg" class="hidden"><div class="box">
   <h3>ورق مسطر</h3>
   <div class="two">
@@ -1092,6 +1101,7 @@ async function showLibrary() {
   libSel.clear(); libBar();
   let sec = null;
   const shown = libCat ? books.filter(b => bookModes(b)[libCat]) : books;
+  libNum.clear(); libGroups(books, old).flatMap(g => g.books).forEach((b, i) => libNum.set(b.id, i + 1));   /* رقم الملف حسب ترتيب العرض */
   if (!shown.length) grid.insertAdjacentHTML('beforeend', `<div id="empty"><b>لا توجد كتب في ${libCat.toUpperCase()}</b><br>افتح كتابًا من «الكل» وعدّل فيه على ${libCat.toUpperCase()} فيظهر هنا.</div>`);
   for (const g of libGroups(shown, old)) for (const b of g.books) {
     if (sec !== g) { sec = g; grid.append(secHead(g)); }
@@ -1107,7 +1117,7 @@ async function showLibrary() {
     dl.onclick = async e => { e.stopPropagation(); if (await ask({title: 'حذف الكتاب؟', msg: `سيُحذف «${b.name}» مع كل ملاحظاتك عليه نهائيًا.`, ok: 'حذف', danger: true})) { tearSound(); await dbDel('meta', b.id); await dbDel('files', b.id); await dbDel('ann', b.id); await dropParts(b.id); await eAudDrop(b.id); showLibrary(); } };
     acts.append(rn, dl);
     { let tm = null, sx = 0, sy = 0; const clr = () => { clearTimeout(tm); tm = null; };
-      c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); if (libSel.size) return; tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} dl.onclick({stopPropagation() {}}); }, 550); });
+      c.addEventListener('pointerdown', e => { if (e.target.closest('.acts')) return; sx = e.clientX; sy = e.clientY; clr(); if (libSel.size) return; tm = setTimeout(() => { tm = null; c._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (_) {} cardMenu(b, () => dl.onclick({stopPropagation() {}})); }, 550); });
       c.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clr(); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => c.addEventListener(ev, clr));
       c.addEventListener('contextmenu', e => e.preventDefault()); }
@@ -1115,6 +1125,70 @@ async function showLibrary() {
     c.dataset.id = b.id; grid.append(c);
   }
   markCards(books);
+}
+/* ----- الضغطة المطولة على الملف: دمج أو حذف ----- */
+const libNum = new Map();
+function cardMenu(b, del) {
+  const d = $('#lpDlg'); d.querySelector('h3').textContent = `${libNum.get(b.id)} · ${b.name}`;
+  $('#lpMerge').onclick = () => { d.classList.add('hidden'); mergeAsk(b); };
+  $('#lpDel').onclick = () => { d.classList.add('hidden'); del(); };
+  $('#lpNo').onclick = () => d.classList.add('hidden');
+  d.classList.remove('hidden');
+}
+async function mergeAsk(src) {
+  const others = (await dbAll('meta')).filter(m => m.id !== src.id).sort((a, b) => libNum.get(a.id) - libNum.get(b.id));
+  if (!others.length) { toast('لا يوجد ملف آخر تدمج فيه'); return; }
+  const sel = $('#mgTo'), at = $('#mgAt'), hint = $('#mgHint'); sel.innerHTML = '';
+  for (const m of others) sel.add(new Option(`${libNum.get(m.id)} · ${m.name} (${m.pages} صفحة)`, m.id));
+  const first = others.find(m => !m.kind); if (first) sel.value = first.id;
+  const max = () => others.find(m => m.id === sel.value).pages + 1;
+  sel.onchange = () => { hint.textContent = `من 1 إلى ${max()} (${max()} تعني في الآخر)`; }; sel.onchange(); at.value = '';
+  $('#mgTitle').textContent = `دمج «${src.name}» داخل:`;
+  $('#mgOk').onclick = async () => {
+    const t = at.value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim(), p = /^\d+$/.test(t) ? +t : 0;
+    if (p < 1 || p > max()) { toast(`اكتب رقم الصفحة من 1 إلى ${max()}`); return; }
+    $('#mgDlg').classList.add('hidden'); await mergeInto(src.id, sel.value, p);
+  };
+  $('#mgNo').onclick = () => $('#mgDlg').classList.add('hidden');
+  $('#mgDlg').classList.remove('hidden');
+}
+/* نسخة PDF من ملف بكل ما كُتب عليه */
+async function asPdf(id) {
+  await openBook(id);
+  try { return await (await buildVectorPdf(S.pages.map((_, k) => k + 1), {set textContent(t) { toast(t, 0); }})).arrayBuffer(); }
+  finally { await closeBook(); }
+}
+/* تدخل صفحات src في الملف to بحيث تبدأ من الصفحة p. ملف PDF يُعدَّل هو، وغيره (صورة أو ورق) يخرج منه ملف جديد. ويبقى src كما هو */
+async function mergeInto(srcId, toId, p) {
+  const busy = $('#mgBusy'); busy.classList.remove('hidden');
+  try {
+    const L = globalThis.PDFLib, load = b => L.PDFDocument.load(b, {ignoreEncryption: true});
+    const add = await load(await asPdf(srcId));
+    let meta = await dbGet('meta', toId), ann = (await dbGet('ann', toId)) || {}, bytes;
+    if (meta.kind) { bytes = await asPdf(toId); ann = {}; const id = uid(); meta = {id, name: meta.name + ' (مدموج)', pages: meta.pages, cover: meta.cover, created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(meta.modes ? {modes: meta.modes} : {})}; }
+    else bytes = await (await dbGet('files', toId)).arrayBuffer();
+    const doc = await load(bytes);
+    if (doc.isEncrypted || add.isEncrypted) { toast('أحد الملفين محمي، لا يمكن دمجه', 3500); return; }
+    const n = doc.getPageCount(), k = add.getPageCount(), before = eMap(meta, n);
+    (await doc.copyPages(add, add.getPageIndices())).forEach((pg, i) => doc.insertPage(p - 1 + i, pg));
+    bytes = await doc.save();
+    /* ما كُتب وما سُجّل من الصفحة p فما بعدها يتحرك مع صفحاته */
+    const cut = before.findIndex(e => e.r === p), moved = {};
+    for (const key in ann) { const x = +key; moved[cut >= 0 && x >= cut ? x + k : x] = ann[key]; }
+    try {
+      const c = await caches.open(E_AUD);
+      for (let q = n; q >= p; q--) { const hit = await c.match(eUrl(meta.id, 'p' + q)); if (hit) { await c.put(eUrl(meta.id, 'p' + (q + k)), hit); await c.delete(eUrl(meta.id, 'p' + q)); } }
+    } catch (e) { console.error(e); }
+    meta.sheets = (meta.sheets || []).map(q => q.r >= p ? {...q, r: q.r + k} : q);
+    Object.assign(meta, {pages: n + k, lastPage: Math.max(0, cut >= 0 ? cut : before.length), view: null});
+    if (p === 1) try {
+      const task = pdfjsLib.getDocument({data: bytes.slice()}), pg = await (await task.promise).getPage(1), v = pg.getViewport({scale: 280 / pg.getViewport({scale: 1}).width});
+      const cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; await pg.render({canvasContext: cv.getContext('2d'), viewport: v}).promise; meta.cover = cv.toDataURL('image/jpeg', .72); task.destroy();
+    } catch (e) { console.error(e); }
+    await dbPut('files', new Blob([bytes], {type: 'application/pdf'}), meta.id); await dbPut('ann', moved, meta.id); await dbPut('meta', meta); S._srcPdf = null;
+    await openBook(meta.id); toast(`دُمج ✓ يبدأ من صفحة ${p}`, 3000);
+  } catch (e) { console.error(e); toast('تعذّر الدمج'); }
+  finally { busy.classList.add('hidden'); }
 }
 /* ----- مجموعات الصفحة الأولى: كل يوم وحده، وأجزاء كل تقسيم وحدها ----- */
 const libSel = new Set();
@@ -1204,10 +1278,7 @@ async function fileKey(id) {
 async function markCards(books) {
   const cards = new Map([...document.querySelectorAll('#grid .card')].map(c => [c.dataset.id, c]));
   const tag = (id, cls, text) => { const c = cards.get(id); if (!c || c.querySelector('.' + cls)) return; let box = c.querySelector('.tags'); if (!box) { box = document.createElement('div'); box.className = 'tags'; c.querySelector('.meta').prepend(box); } const t = document.createElement('span'); t.className = cls; t.textContent = text; box.append(t); };
-  for (const b of books) {
-    const m = bookModes(b);
-    for (const k of ['w', 'y', 'e']) if (m[k]) tag(b.id, 'tM' + k, {w: '1', y: '2', e: '3'}[k]);
-  }
+  for (const b of books) tag(b.id, 'tNum', String(libNum.get(b.id)));
   const o = opens();
   for (const b of books) { const n = o[b.id]; if (n) tag(b.id, 'tOpen', n === 1 ? '✓ فُتح' : n === 2 ? '✓ فُتح مرتين' : `✓ فُتح ${n} مرات`); }
   const group = key => { const g = new Map(); for (const b of books) { const k = key(b); if (k != null) g.set(k, [...(g.get(k) || []), b]); } return [...g.values()].filter(x => x.length > 1); };
@@ -1751,9 +1822,9 @@ function makeScanner(camera) {
   async function load(blob) {
     try {
       const bm = await createImageBitmap(blob, {imageOrientation: 'from-image'});
-      const k = Math.min(1, 4000 / Math.max(bm.width, bm.height));
+      const k = Math.min(1, 5000 / Math.max(bm.width, bm.height), Math.sqrt(16e6 / (bm.width * bm.height)));
       src = canvas(Math.round(bm.width * k), Math.round(bm.height * k));
-      src.getContext('2d').drawImage(bm, 0, 0, src.width, src.height); bm.close();
+      const sg = src.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(bm, 0, 0, src.width, src.height); bm.close();
       detect(); el.hidden = false; editor();
     } catch (e) { console.error(e); toast('تعذّر فتح الصورة'); }
   }
@@ -1841,7 +1912,7 @@ function makeScanner(camera) {
   function warp() {
     const [a, b, c, d] = pts, dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
     let W = (dist(a, pts[4]) + dist(pts[4], b) + dist(d, pts[6]) + dist(pts[6], c)) / 2, H = (dist(a, pts[7]) + dist(pts[7], d) + dist(b, pts[5]) + dist(pts[5], c)) / 2;
-    const k = Math.min(1, 3200 / Math.max(W, H)); W = Math.max(40, Math.round(W * k)); H = Math.max(40, Math.round(H * k));
+    const k = Math.min(1, 4400 / Math.max(W, H), Math.sqrt(16e6 / (W * H))); W = Math.max(40, Math.round(W * k)); H = Math.max(40, Math.round(H * k));
     const dx1 = b.x - c.x, dx2 = d.x - c.x, dx3 = a.x - b.x + c.x - d.x, dy1 = b.y - c.y, dy2 = d.y - c.y, dy3 = a.y - b.y + c.y - d.y;
     const den = dx1 * dy2 - dx2 * dy1 || 1, G = (dx3 * dy2 - dx2 * dy3) / den, I = (dx1 * dy3 - dx3 * dy1) / den;
     const A = b.x - a.x + G * b.x, B = d.x - a.x + I * d.x, D = b.y - a.y + G * b.y, E = d.y - a.y + I * d.y;
@@ -1863,14 +1934,17 @@ function makeScanner(camera) {
   /* «واضحة»: توحيد الإضاءة (إزالة الظلال)، تقوية خفيفة للحبر، ثم حدّة */
   function filtered() {
     if (mode === 'orig') return out;
-    const W = out.width, H = out.height, sw = Math.max(8, Math.round(W / 12)), sh = Math.max(8, Math.round(H / 12));
-    const sm = canvas(sw, sh), sg = sm.getContext('2d'); sg.drawImage(out, 0, 0, sw, sh);
-    const sd = sg.getImageData(0, 0, sw, sh), m = new Uint8ClampedArray(sd.data);
-    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) for (let n = 0; n < 3; n++) { let v = 0;
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = Math.max(0, Math.min(sw - 1, x + dx)), yy = Math.max(0, Math.min(sh - 1, y + dy)); v = Math.max(v, m[(yy * sw + xx) * 4 + n]); }
-      sd.data[(y * sw + x) * 4 + n] = v; }
+    const W = out.width, H = out.height, cell = Math.max(6, Math.max(W, H) / 420), sw = Math.max(8, Math.round(W / cell)), sh = Math.max(8, Math.round(H / cell));
+    const sm = canvas(sw, sh), sg = sm.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(out, 0, 0, sw, sh);
+    const sd = sg.getImageData(0, 0, sw, sh);
+    /* خلفية الورقة بما عليها من ظل: نمحو الحبر بأخذ الأفتح حول كل نقطة، ثم نعيد حافة الظل إلى موضعها بأخذ الأغمق */
+    const R = 4, pass = (pick, dx, dy) => { const m = new Uint8ClampedArray(sd.data);
+      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) for (let n = 0; n < 3; n++) { let v = m[(y * sw + x) * 4 + n];
+        for (let d = -R; d <= R; d++) { const xx = Math.max(0, Math.min(sw - 1, x + d * dx)), yy = Math.max(0, Math.min(sh - 1, y + d * dy)); v = pick(v, m[(yy * sw + xx) * 4 + n]); }
+        sd.data[(y * sw + x) * 4 + n] = v; } };
+    for (const f of [Math.max, Math.min]) { pass(f, 1, 0); pass(f, 0, 1); }
     sg.putImageData(sd, 0, 0);
-    const bg = canvas(W, H), bgx = bg.getContext('2d'); bgx.filter = 'blur(18px)'; bgx.drawImage(sm, -20, -20, W + 40, H + 40);
+    const bg = canvas(W, H), bgx = bg.getContext('2d'), e = Math.ceil(cell * 2); bgx.drawImage(sm, 0, 0, W, H); bgx.filter = `blur(${Math.round(cell * .8)}px)`; bgx.drawImage(sm, -e, -e, W + 2 * e, H + 2 * e);
     const b = bgx.getImageData(0, 0, W, H).data, img = out.getContext('2d').getImageData(0, 0, W, H), d = img.data;
     const lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = 255 * Math.pow(Math.max(0, Math.min(1, (v - 30) / 200)), 1.35);
     for (let i = 0; i < d.length; i += 4) for (let n = 0; n < 3; n++) d[i + n] = lut[Math.min(255, d[i + n] * 255 / Math.max(60, b[i + n])) | 0];
@@ -1879,11 +1953,37 @@ function makeScanner(camera) {
     for (let y = 1; y < H - 1; y++) for (let i = y * row + 4, end = y * row + row - 4; i < end; i += 4) for (let n = 0; n < 3; n++) { const j = i + n; o[j] = d[j] * 3 - (d[j - 4] + d[j + 4] + d[j - row] + d[j + row]) * .5; }
     const c = canvas(W, H); c.getContext('2d').putImageData(new ImageData(o, W, H), 0, 0); return c;
   }
-  const jpeg = c => new Promise(r => c.toBlob(async bl => r({data: new Uint8Array(await bl.arrayBuffer()), w: c.width, h: c.height}), 'image/jpeg', .94));
+  const jpeg = c => new Promise(r => c.toBlob(async bl => r({data: new Uint8Array(await bl.arrayBuffer()), w: c.width, h: c.height}), 'image/jpeg', .95));
+  /* إصبعان للتكبير والتصغير (حتى 8 مرات)، وإصبع للتحريك، ونقرتان للتكبير أو الرجوع */
+  function zoomable(stage, c) {
+    let z = 1, x = 0, y = 0, last = 0; const P = new Map();
+    c.style.transformOrigin = '0 0';
+    const W = () => parseFloat(c.style.width), H = () => parseFloat(c.style.height), L = () => parseFloat(c.style.left), T = () => parseFloat(c.style.top);
+    const apply = () => {
+      const fit = (v, size, off, box) => size * z <= box ? (box - size * z) / 2 - off : Math.min(-off, Math.max(box - off - size * z, v));
+      x = fit(x, W(), L(), stage.clientWidth); y = fit(y, H(), T(), stage.clientHeight);
+      c.style.transform = z === 1 ? '' : `translate(${x}px,${y}px) scale(${z})`;
+    };
+    const zoomAt = (nz, cx, cy) => { nz = Math.max(1, Math.min(8, nz)); const px = cx - L(), py = cy - T(); x = px - (px - x) * nz / z; y = py - (py - y) * nz / z; z = nz; if (z === 1) x = y = 0; apply(); };
+    const at = e => { const r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+    stage.onpointerdown = e => {
+      e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (_) {} P.set(e.pointerId, at(e));
+      if (P.size === 1) { const now = Date.now(), p = at(e); if (now - last < 300) { zoomAt(z > 1 ? 1 : 3, p.x, p.y); last = 0; } else last = now; }
+    };
+    stage.onpointermove = e => {
+      if (!P.has(e.pointerId)) return;
+      const old = P.get(e.pointerId), p = at(e); P.set(e.pointerId, p);
+      if (Math.hypot(p.x - old.x, p.y - old.y) > 4) last = 0;
+      if (P.size === 1) { if (z > 1) { x += p.x - old.x; y += p.y - old.y; apply(); } return; }
+      const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(old.x - o.x, old.y - o.y), d1 = Math.hypot(p.x - o.x, p.y - o.y);
+      x += (p.x - old.x) / 2; y += (p.y - old.y) / 2; zoomAt(z * (d0 ? d1 / d0 : 1), (p.x + o.x) / 2, (p.y + o.y) / 2);
+    };
+    stage.onpointerup = stage.onpointercancel = e => P.delete(e.pointerId);
+  }
   let shown = null;
   function preview(onlySaved) {
     step = 'view'; const n = pages.length + (onlySaved ? 0 : 1);
-    el.innerHTML = `<div class="top">${onlySaved ? 'الصفحات المحفوظة: ' + n : 'معاينة الصفحة ' + n + ' — إن كانت مقلوبة اضغط «تدوير»'}</div><div class="stage"></div><div class="bar">` +
+    el.innerHTML = `<div class="top">${onlySaved ? 'الصفحات المحفوظة: ' + n : 'معاينة الصفحة ' + n + ' — كبّر بإصبعين لتتأكد من الحروف'}</div><div class="stage"></div><div class="bar">` +
       (onlySaved ? '' : '<button data-m="clear">واضحة</button><button data-m="orig">الأصلية</button><button data-m="bw">أبيض وأسود</button><button data-a="turn">↻ تدوير</button><button data-a="edit">تعديل النقاط</button>') +
       `<button data-a="x">إلغاء</button><button data-a="more">+ صفحة</button><button class="go" data-a="save">حفظ (${n})</button></div>`;
     const stage = el.querySelector('.stage');
@@ -1892,7 +1992,7 @@ function makeScanner(camera) {
       shown = filtered();
       const k = Math.min((stage.clientWidth - 16) / shown.width, (stage.clientHeight - 16) / shown.height), w = shown.width * k, h = shown.height * k;
       shown.style.cssText = `left:${(stage.clientWidth - w) / 2}px;top:${(stage.clientHeight - h) / 2}px;width:${w}px;height:${h}px;background:#fff`;
-      stage.append(shown); el.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+      stage.append(shown); zoomable(stage, shown); el.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     };
     requestAnimationFrame(paint);
     el.querySelectorAll('.bar button').forEach(b => b.onclick = async () => {
@@ -1960,7 +2060,7 @@ window.__back = () => {
   const shown = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
   if (window.__scan && window.__scan.back()) return true;
   const ub = document.getElementById('ub-dlg'); if (ub && !ub.hidden) { ub.hidden = true; return true; }
-  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['nbDlg', 'nbCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['partDlg', 'partClose'], ['sigDlg', 'sigClose'], ['expDlg'], ['menu']]) {
+  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['lpDlg', 'lpNo'], ['mgDlg', 'mgNo'], ['nbDlg', 'nbCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['partDlg', 'partClose'], ['sigDlg', 'sigClose'], ['expDlg'], ['menu']]) {
     if (!shown(dlg)) continue;
     const c = btn ? document.getElementById(btn) : document.querySelector('#' + dlg + ' [id$="Close"], #' + dlg + ' [id$="Cancel"]');
     if (c) c.click(); else document.getElementById(dlg).classList.add('hidden');
@@ -1970,7 +2070,7 @@ window.__back = () => {
   return false;
 };
 if (!window.Android) {                          /* في المتصفح: زر رجوع الجوال يعمل مثل «رجوع» داخل التطبيق */
-  const open = () => ['viewer', 'scan', 'dlg', 'nbDlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'partDlg', 'sigDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
+  const open = () => ['viewer', 'scan', 'dlg', 'lpDlg', 'mgDlg', 'nbDlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'partDlg', 'sigDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
   const guard = () => { if (open() && !(history.state && history.state.pdfy)) history.pushState({pdfy: 1}, ''); };
   addEventListener('click', () => setTimeout(guard, 500), true);
   addEventListener('popstate', () => { if (window.__back()) setTimeout(guard, 500); });
