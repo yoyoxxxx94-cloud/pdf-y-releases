@@ -89,14 +89,14 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 #scroller.zm #pages{width:max-content;min-width:100%;padding-inline:0}
 #pages{display:flex;flex-direction:column;gap:14px;padding:14px;transform-origin:0 0}
 #scroller.h #pages{flex-direction:row;height:100%;width:max-content;min-width:100%}
-.pgt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 4px);z-index:6;display:flex;flex-direction:row;gap:22px;direction:ltr;opacity:.85;transition:opacity .15s}
+.pgt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 4px);z-index:6;display:flex;flex-direction:row;gap:13px;direction:ltr;opacity:.85;transition:opacity .15s}
 /* شريط كل صفحة في الفراغ الذي قبلها، لا فوق الورقة */
 .page.hasbar{margin-top:22px;scroll-margin-top:40px}#pages>.page.hasbar:first-child{margin-top:20px}#scroller.h #pages:has(.hasbar){padding-top:36px}
 #zbtns,#zIn,#zOut{display:none!important}   /* التكبير بإصبعين */
 .pgt:active,.pgt:focus-within,.page.picked .pgt{opacity:1}
 .pgt button{width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(15,118,110,.45);background:rgba(255,255,255,.8);color:#0f766e;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:0;position:relative}
 .pgt .pgarr{width:26px;height:26px;display:grid;place-items:center;color:#0f766e;opacity:.75}
-.pgt .pgr svg,.pgt .pgarr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pgt .pgo svg,.pgt .pgf svg,.pgt .pgr svg,.pgt .pgarr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pgt .pgd{color:#b91c1c;border-color:rgba(185,28,28,.45)}
 .pgt .pgd svg,.pgt .pgall svg,.pgt .pgc svg,.pgt .pgs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pgt .pgc.on{background:#0f766e;color:#fff;border-color:#0f766e}
@@ -527,7 +527,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=38</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=39</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -1158,7 +1158,7 @@ async function mergeAsk(src) {
   const num = () => +(at.value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim()) || 0;
   const target = () => others.find(m => libNum.get(m.id) === num());
   numTitle($('#mgTitle'), 'دمج ', src);
-  at.value = ''; at.oninput = () => { const t = target(); hint.textContent = t ? `${t.name} (${t.pages} صفحة) — تُضاف في آخره` : at.value ? 'لا يوجد ملف آخر بهذا الرقم' : ''; }; at.oninput();
+  at.value = ''; at.oninput = () => { const t = target(); hint.textContent = t ? `${t.name} (${t.pages} صفحة) — تُضاف في آخره، ويختفي رقم ${libNum.get(src.id)}` : at.value ? 'لا يوجد ملف آخر بهذا الرقم' : ''; }; at.oninput();
   const go = async () => {
     const t = target(); if (!t) { toast('اكتب رقم ملف آخر من المكتبة'); return; }
     dlg.classList.add('hidden'); await mergeInto(src.id, t.id);
@@ -1174,12 +1174,12 @@ async function asPdf(id) {
   try { await openBook(id); try { return await bakeOpen(); } finally { await closeBook(); } }
   finally { S.quiet = false; document.body.classList.remove('quiet'); }
 }
-/* تُضاف كل صفحات src في آخر الملف to فيبقى برقمه واسمه. الصورة أو الورق المسطر يصير PDF. ويبقى src كما هو */
+/* تُضاف كل صفحات src في آخر الملف to فيبقى برقمه واسمه. الصورة أو الورق المسطر يصير PDF. ثم يُحذف src من المكتبة */
 async function mergeInto(srcId, toId) {
   const busy = $('#mgBusy'); busy.classList.remove('hidden');
   try {
     const L = globalThis.PDFLib, load = b => L.PDFDocument.load(b, {ignoreEncryption: true});
-    const add = await load(await asPdf(srcId));
+    const from = await dbGet('meta', srcId), add = await load(await asPdf(srcId));
     let meta = await dbGet('meta', toId), ann = (await dbGet('ann', toId)) || {}, bytes;
     if (meta.kind) { bytes = await asPdf(toId); ann = {}; meta = {id: meta.id, name: meta.name, pages: meta.pages, cover: meta.cover, created: meta.created, opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(meta.modes ? {modes: meta.modes} : {}), ...(meta.batch ? {batch: meta.batch} : {})}; }
     else bytes = await (await dbGet('files', toId)).arrayBuffer();
@@ -1190,6 +1190,13 @@ async function mergeInto(srcId, toId) {
     bytes = await doc.save();
     Object.assign(meta, {pages: n + k, lastPage: before.length, view: null});
     await dbPut('files', new Blob([bytes], {type: 'application/pdf'}), meta.id); await dbPut('ann', ann, meta.id); await dbPut('meta', meta); S._srcPdf = null;
+    /* تسجيلات صوت الصفحات تنتقل معها، ثم يُحذف الملف المدموج بعد أن حُفظ الدمج */
+    try {
+      const c = await caches.open(E_AUD), map = eMap(from, k - (from.sheets || []).length); let moved = false;
+      for (let x = 0; x < map.length; x++) { const hit = await c.match(eUrl(srcId, map[x].s ? map[x].s.id : 'p' + map[x].r)); if (hit) { await c.put(eUrl(meta.id, 'p' + (n + x + 1)), hit); moved = true; } }
+      if (moved) { meta.hasAud = true; (meta.modes ||= {}).e = 1; await dbPut('meta', meta); }
+    } catch (e) { console.error(e); }
+    await dbDel('meta', srcId); await dbDel('files', srcId); await dbDel('ann', srcId); await dropParts(srcId); await eAudDrop(srcId); libSel.delete(srcId); libBar();
     const spots = [document.scrollingElement, $('#lib'), $('#grid')], at = spots.map(e => e.scrollTop);
     await showLibrary(); spots.forEach((e, i) => e.scrollTop = at[i]); toast('دُمج ✓', 3000);
   } catch (e) { console.error(e); toast('تعذّر الدمج'); }
@@ -1768,6 +1775,114 @@ async function makeLand(h, n) {                  /* h أوراق بعنوان (�
   await dbPut('meta', {id, name: h ? 'ورق أفقي بالموضوع' : 'ورق أفقي', pages: h + n, cover: cv.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(libCat ? {modes: {[libCat]: 1}} : {})});
 }
 /* علامة الحذف على كل صفحة: ورقة شرح، أو آخر صفحة (الملف كله)، أو صفحة مسطرة، أو صفحة PDF */
+async function inPlace(fn, anchor) {
+  const v = $('#viewer'), still = v.cloneNode(true), top = scroller.scrollTop, left = scroller.scrollLeft;
+  const from = [v, ...v.querySelectorAll('*')], to = [still, ...still.querySelectorAll('*')];
+  still.style.cssText += ';position:fixed;inset:0;z-index:60;background:' + getComputedStyle(document.body).backgroundColor;
+  from.forEach((e, k) => { if (e.tagName === 'CANVAS' && e.width && e.height) to[k].getContext('2d').drawImage(e, 0, 0); if (e.tagName === 'INPUT') to[k].value = e.value; });
+  document.body.append(still);
+  from.forEach((e, k) => { if (e.scrollTop) to[k].scrollTop = e.scrollTop; if (e.scrollLeft) to[k].scrollLeft = e.scrollLeft; });
+  const gap = anchor == null ? 0 : S.pages[anchor].el.offsetTop - top;
+  S.keep = true;
+  try {
+    await fn();
+    if (S.book) {
+      scroller.scrollTop = anchor != null && S.pages[anchor] ? S.pages[anchor].el.offsetTop - gap : top; scroller.scrollLeft = left;
+      for (let t = 0; t < 40; t++) {            /* ننتظر رسم الصفحات الظاهرة قبل رفع الصورة */
+        await new Promise(r => setTimeout(r, 75));
+        if (S.visible.size && [...S.visible].every(k => S.pages[k] && S.pages[k].pdf.width && !S.pages[k].task)) break;
+      }
+    } else await showLibrary();
+  } finally { S.keep = false; still.remove(); }
+}
+/* ----- تدوير الصفحة ربع لفة (أربع مرات ترجع كما كانت) وملاءمتها للعرض ----- */
+/* كل ما على الصفحة يدور معها: النقطة (x,y) حول المركز القديم (ox,oy) إلى المركز الجديد (nx,ny) بمقياس k */
+async function turnItems(items, ox, oy, nx, ny, k, quarter) {
+  const r1 = v => Math.round(v * 100) / 100;
+  const map = (x, y) => quarter ? [r1(nx - (y - oy) * k), r1(ny + (x - ox) * k)] : [r1(nx + (x - ox) * k), r1(ny + (y - oy) * k)];
+  for (const it of items) {
+    if (it.p) { it.p = it.p.map(q => [...map(q[0], q[1]), ...q.slice(2)]); if (it.w) it.w = r1(it.w * k); continue; }
+    if (it.t === 'line') { const a = map(it.x, it.y), b = map(it.v ? it.x : it.x + it.len, it.v ? it.y + it.len : it.y); it.x = Math.min(a[0], b[0]); it.y = Math.min(a[1], b[1]); if (quarter) it.v = !it.v; it.len = r1(it.len * k); continue; }
+    if (it.t === 'img' || it.t === 'shade' || it.t === 'sq' || it.t === 'circ') {
+      const c = map(it.x + it.w / 2, it.y + it.h / 2), w = (quarter ? it.h : it.w) * k, h = (quarter ? it.w : it.h) * k;
+      if (quarter && it.t === 'img') await turnImg(it);
+      it.w = r1(w); it.h = r1(h); it.x = r1(c[0] - w / 2); it.y = r1(c[1] - h / 2); continue;
+    }
+    /* الكتابة والجداول تنتقل إلى موضعها الجديد وتبقى معتدلة لتُقرأ */
+    const b = it.t === 'text' ? textBox(it) : shapeBox(it), c = map(b.x + b.w / 2, b.y + b.h / 2);
+    it.x = r1(it.x + c[0] - b.x - b.w / 2); it.y = r1(it.y + c[1] - b.y - b.h / 2);
+  }
+}
+/* نحفظ أصل الصورة وندوّر منه كل مرة، فلا تضعف جودتها بتكرار التدوير */
+async function turnImg(it) {
+  const src0 = it.src0 || it.src, rot = ((it.rot || 0) + 1) % 4;
+  if (!rot) it.src = src0;
+  else {
+    const m = new Image(); m.src = src0; await m.decode();
+    const side = rot % 2, cv = document.createElement('canvas'); cv.width = side ? m.naturalHeight : m.naturalWidth; cv.height = side ? m.naturalWidth : m.naturalHeight;
+    const x = cv.getContext('2d'); x.translate(cv.width / 2, cv.height / 2); x.rotate(rot * Math.PI / 2); x.drawImage(m, -m.naturalWidth / 2, -m.naturalHeight / 2);
+    it.src = /^data:image\/png/.test(src0) ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', .93); cv.width = cv.height = 0;
+  }
+  it.src0 = src0; it.rot = rot; IMGC.delete(it);
+}
+/* ورقة الصورة: الصورة وما كُتب عليها تكبر حتى تملأ الورقة */
+async function fitImagePage(i, quarter) {
+  const a = S.ann[i] || [], im = a.filter(q => q.t === 'img').sort((p, q) => q.w * q.h - p.w * p.h)[0]; if (!im) return false;
+  const m = 8, w = quarter ? im.h : im.w, h = quarter ? im.w : im.h, k = Math.min((NB_W - 2 * m) / w, (NB_H - 2 * m) / h);
+  await turnItems(a, im.x + im.w / 2, im.y + im.h / 2, NB_W / 2, NB_H / 2, k, quarter);
+  S.sel = null; updateObjBar(); requestDraw(i); if (S.pages[i].sb) drawBaseInk(i); await saveAnn(i); return true;
+}
+async function saveAnn(i) {
+  await dbPut('ann', S.ann, S.book.id);
+  if (i === 0) {
+    const th = document.createElement('canvas'), ts = 280 / NB_W; th.width = 280; th.height = Math.round(NB_H * ts);
+    const x = th.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, th.width, th.height); x.scale(ts, ts);
+    for (const it of S.ann[0] || []) { if (it.t === 'img') await imgOf(it).decode().catch(() => {}); drawItem(x, it); }
+    S.book.cover = th.toDataURL('image/jpeg', .72); await dbPut('meta', S.book);
+  }
+}
+async function fitPage(i) {
+  finishText();
+  if (S.book.paper === 'white') await fitImagePage(i, false);
+  S.zoom = 1; layout(true); scroller.scrollLeft = 0; scrollToPage(i);
+}
+let turning = false;
+async function rotPage(i) {
+  if (turning) return;
+  if (REC.on) { toast('أوقف التسجيل أولًا'); return; }
+  finishText(); turning = true;
+  try {
+    if (S.book.paper === 'white') { if (!await fitImagePage(i, true)) toast('لا توجد صورة لتدويرها'); return; }
+    const e = S.book.sheets?.length ? eEntry(i) : null, r = e ? e.r : i + 1;
+    if ((S.book.sheets || []).some(q => q.r === r)) { toast('هذه الصفحة معها أوراق شرح، لا يمكن تدويرها', 3000); return; }
+    await saveNow(); await saveMeta();
+    const id = S.book.id, md = S.w ? 'w' : S.e ? 'e' : 'y';
+    const v = (await S.doc.getPage(i + 1)).getViewport({scale: 1}), W = v.width, H = v.height, k = W / H;
+    await inPlace(async () => {
+      await closeBook();
+      try {
+        const L = globalThis.PDFLib, doc = await L.PDFDocument.load(await (await dbGet('files', id)).arrayBuffer(), {ignoreEncryption: true});
+        if (doc.isEncrypted) toast('هذا الملف محمي، لا يمكن تدويره');
+        else {
+          /* نصغّر الصفحة المدوّرة أو نكبّرها ليبقى عرضها كما كان فتملأ الشاشة */
+          const pg = doc.getPage(r - 1), mb = pg.getMediaBox(), cb = pg.getCropBox();
+          pg.setRotation(L.degrees((pg.getRotation().angle + 90) % 360));
+          pg.setMediaBox(mb.x * k, mb.y * k, mb.width * k, mb.height * k); pg.setCropBox(cb.x * k, cb.y * k, cb.width * k, cb.height * k);
+          pg.scaleContent(k, k); pg.scaleAnnotations(k, k);
+          const bytes = await doc.save(), meta = await dbGet('meta', id), ann = (await dbGet('ann', id)) || {};
+          if (ann[i]) await turnItems(ann[i], W / 2, H / 2, H * k / 2, W * k / 2, k, true);
+          if (r === 1) try {
+            const task = pdfjsLib.getDocument({data: bytes.slice()}), p1 = await (await task.promise).getPage(1), pv = p1.getViewport({scale: 280 / p1.getViewport({scale: 1}).width});
+            const cv = document.createElement('canvas'); cv.width = pv.width; cv.height = pv.height; await p1.render({canvasContext: cv.getContext('2d'), viewport: pv}).promise; meta.cover = cv.toDataURL('image/jpeg', .72); task.destroy();
+          } catch (err) { console.error(err); }
+          meta.view = null;
+          await dbPut('files', new Blob([bytes], {type: 'application/pdf'}), id); await dbPut('ann', ann, id); await dbPut('meta', meta); S._srcPdf = null;
+        }
+      } catch (err) { console.error(err); toast('تعذّر تدوير هذه الصفحة'); }
+      await openBook(id); applyMode(md); setTool('hand'); layout(true);
+    }, i);
+  } finally { turning = false; }
+}
 async function delPage(i) {
   finishText(); const e = !isSheet(S.book) && S.book.sheets?.length ? eEntry(i) : null;
   if (e && e.s) return eDelSheet(i);
@@ -1783,8 +1898,8 @@ async function delWholeBook() {
 async function delPdfPage(r) {
   if (REC.on) { toast('أوقف التسجيل أولًا'); return; }
   if (!await ask({title: 'حذف الصفحة ' + r, msg: 'تُحذف الصفحة من الملف وما كتبته عليها، ولا يمكن استرجاعها.', ok: 'حذف', danger: true})) return;
+  await inPlace(async () => {
   const id = S.book.id, md = S.w ? 'w' : S.e ? 'e' : 'y'; await closeBook();
-  toast('جارٍ حذف الصفحة…', 0);
   let bytes, n;
   try {
     const L = globalThis.PDFLib, src = await L.PDFDocument.load(await (await dbGet('files', id)).arrayBuffer(), {ignoreEncryption: true});
@@ -1812,10 +1927,13 @@ async function delPdfPage(r) {
   } catch (err) { console.error(err); }
   await dbPut('files', file, id); await dbPut('ann', out, id); await dbPut('meta', meta); S._srcPdf = null;
   tearSound(); await openBook(id); applyMode(md); setTool('hand'); layout(true);
+  });
+  toast('تم الحذف ✓');
 }
 /* حذف صفحة من الورق المسطر: الأرقام تتجدّد من ترتيب الصفحات */
 async function delLinedPage(i) {
   if (!await ask({title: 'حذف الصفحة ' + (i + 1), msg: 'تُحذف الصفحة وما كتبته عليها.', ok: 'حذف', danger: true})) return;
+  await inPlace(async () => {
   const id = S.book.id, md = S.w ? 'w' : S.e ? 'e' : 'y'; await closeBook();
   const meta = await dbGet('meta', id), ann = (await dbGet('ann', id)) || {}, out = {};
   for (const k in ann) { const n = +k; if (n !== i) out[n > i ? n - 1 : n] = ann[k]; }
@@ -1823,6 +1941,8 @@ async function delLinedPage(i) {
   Object.assign(meta, {pg, pages: pg.length, lastPage: Math.min(i, pg.length - 1), view: null, head: !!pg[0]});
   const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, meta); meta.cover = cv.toDataURL('image/jpeg', .72);
   await dbPut('ann', out, id); await dbPut('meta', meta); tearSound(); await openBook(id); applyMode(md); setTool('hand'); layout(true);
+  });
+  toast('تم الحذف ✓');
 }
 async function createLined() {                  /* «إنشاء»: يصنع ما كُتب عدده تحت الأيقونتين معًا */
   const h = nbNum('#nbCountH'), n = nbNum('#nbCountP');
@@ -2316,16 +2436,19 @@ function makePage(i, w, h) {
   el.append(base, pdf, binkc, ink);
   const pgt = document.createElement('div'); pgt.className = 'pgt'; pgt.innerHTML = '<button class="pgc" data-a="c" title="تحديد الصفحة للإرسال"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.5 7"/></svg></button><button class="pgall" data-a="all" title="تحديد كل الصفحات"><svg viewBox="0 0 24 24"><path d="M1.5 12.5l4.5 4.5L14 8.5"/><path d="M9.5 15.5l1.5 1.5L21 7"/></svg></button><button class="pgs" data-a="s" title="إرسال الملف كله، أو الصفحات المحدّدة"><svg viewBox="0 0 24 24">' + IC.share + '</svg><span class="n"></span></button>';
   pgt.addEventListener('pointerdown', ev => ev.stopPropagation(), true);
-  pgt.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); if (b.dataset.a === 'r') orderOpen(); else if (b.dataset.a === 'd') delPage(i); else if (b.dataset.a === 'c') pickToggle(i + 1); else if (b.dataset.a === 'all') pickAll(); else sharePages(i + 1); });
+  pgt.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); if (b.dataset.a === 'o') rotPage(i); else if (b.dataset.a === 'f') fitPage(i); else if (b.dataset.a === 'r') orderOpen(); else if (b.dataset.a === 'd') delPage(i); else if (b.dataset.a === 'c') pickToggle(i + 1); else if (b.dataset.a === 'all') pickAll(); else sharePages(i + 1); });
   { const d = document.createElement('button'); d.className = 'pgd'; d.dataset.a = 'd'; d.title = 'حذف الصفحة'; d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>'; pgt.append(d); }
   if (S.book.pages > 1 && (!S.book.kind || S.book.paper === 'lined')) { const r = document.createElement('button'); r.className = 'pgr'; r.dataset.a = 'r'; r.title = 'إعادة ترتيب الصفحات'; r.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg>'; pgt.append(r); }
+  { const add = (cls, a, title, svg) => { const b = document.createElement('button'); b.className = cls; b.dataset.a = a; b.title = title; b.innerHTML = '<svg viewBox="0 0 24 24">' + svg + '</svg>'; pgt.append(b); };
+    if (!isSheet(S.book) || S.book.paper === 'white') add('pgo', 'o', 'تدوير الصفحة', '<path d="M20 11.5a8 8 0 1 0-2.4 6.2"/><path d="M20.5 4.5v7h-7"/>');
+    add('pgf', 'f', 'ملائمة الشاشة', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'); }
   { const a = document.createElement('span'); a.className = 'pgarr'; a.title = 'الأزرار للصفحة التي تحتها'; a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg>'; pgt.prepend(a); }
   if (!isSheet(S.book) || S.book.paper === 'lined' || S.book.paper === 'white') { el.append(pgt); el.classList.add('hasbar'); }   /* للكتب والورق المسطر وورقة الصورة، لا لبقية الدفاتر */
   pagesEl.append(el);
   const P = {el, pdf, ink, base, binkc, w, h, gen: -1, task: null}; S.pages.push(P); return P;
 }
 async function openBook(id) {
-  if (!S.quiet) { countOpen(id); toast('جارٍ فتح الكتاب…', 0); }
+  if (!S.quiet) { countOpen(id); if (!S.keep) toast('جارٍ فتح الكتاب…', 0); }
   try {
     const meta = await dbGet('meta', id);
     S.ann = (await dbGet('ann', id)) || {};
@@ -4707,6 +4830,7 @@ async function buildVectorPdf(list, msg) {
     } else {
       const r = eEntry(n - 1).r, pg = await S.doc.getPage(n), v1 = pg.getViewport({scale: 1}), [cp] = await out.copyPages(src, [r - 1]);
       const cb = cp.getCropBox(), rot = ((cp.getRotation().angle % 360) + 360) % 360;
+      if (rot !== 0 && !(S.ann[n - 1] || []).length && !(S.book.sheets || []).length) { out.addPage(cp); continue; }
       if (rot !== 0 || Math.abs(cb.width - v1.width) > 1 || Math.abs(cb.height - v1.height) > 1) {   // حالات نادرة: نستعمل صورة عالية الدقة
         const r = await rasterPage(n); page = out.addPage([r.pw, r.ph]); const im = await out.embedJpg(r.data); page.drawImage(im, {x: 0, y: 0, width: r.pw, height: r.ph}); continue;
       }
