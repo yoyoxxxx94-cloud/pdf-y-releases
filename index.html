@@ -226,6 +226,9 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 #nbDlg h3{margin:0 0 8px;font-size:15px}
 #nbDlg .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}#nbDlg .two div{display:flex;flex-direction:column;gap:5px;min-width:0}
 #nbDlg .two button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;background:#f8fafc;color:#1c2430;border:1px solid #cbd5e1;border-radius:10px;font-weight:700;font-size:12px}
+#nbDlg .two .nbo{flex-direction:row;gap:0;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+#nbDlg .two .nbo button{flex:1;padding:3px 0;height:48px;gap:1px;justify-content:center;border:0;border-radius:0;background:#fff;font-size:12px}
+#nbDlg .two .nbo button.on{background:#0f766e;color:#fff}
 #nbDlg input{width:100%;min-width:0;height:30px;text-align:center;font:inherit;font-size:13px;padding:0 2px;border:1px solid #cbd5e1;border-radius:8px}
 #nbDlg .act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#nbDlg .act .btn{justify-content:center;height:32px;padding:0 6px;font-size:13px;border-radius:9px}
 #expDlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:55;padding:20px}
@@ -507,7 +510,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=34</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=35</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -647,8 +650,8 @@ body.focus #focusBtn{display:block}
 <div id="nbDlg" class="hidden"><div class="box">
   <h3>ورق مسطر</h3>
   <div class="two">
-    <div><button id="nbIconH"></button><input id="nbCountH" inputmode="numeric" placeholder="عدد الأوراق"></div>
-    <div><button id="nbIconP"></button><input id="nbCountP" inputmode="numeric" placeholder="عدد الأوراق"></div>
+    <div><button id="nbIconH"></button><div class="nbo" id="nbOrH"><button data-v="1" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h6"/></svg><span>عمودي</span></button><button data-v="2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="1.5"/><path d="M12 6v12M5 10h4M5 14h4M15 10h4M15 14h4"/></svg><span>أفقي</span></button></div><input id="nbCountH" inputmode="numeric" placeholder="عدد الأوراق"></div>
+    <div><button id="nbIconP"></button><div class="nbo" id="nbOrP"><button data-v="1" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h6"/></svg><span>عمودي</span></button><button data-v="2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="1.5"/><path d="M12 6v12M5 10h4M5 14h4M15 10h4M15 14h4"/></svg><span>أفقي</span></button></div><input id="nbCountP" inputmode="numeric" placeholder="عدد الأوراق"></div>
   </div>
   <div class="act"><button class="btn" id="nbOk">إنشاء</button><button class="btn ghost" id="nbCancel">إلغاء</button></div>
 </div></div>
@@ -1545,7 +1548,13 @@ async function createExam() {
   await dbPut('meta', {id, name: n.trim(), kind: 'exam', frame: true, pages: 1, cover: cv.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false});
   showLibrary();
 }
-function paperIcon(head) {                    // صورة مصغرة للورقة: برواز أحمر، ومعه الترويسة أو بدونها
+function paperIcon(head, two) {               // صورة مصغرة للورقة: برواز أحمر، ومعه الترويسة أو بدونها
+  if (two) {                                   // صفحتان متجاورتان بينهما خط الطي
+    const half = (x, h) => `<rect x="${x}" y="2" width="27" height="40" fill="#fff" stroke="#e07a7a" stroke-width="1.6"/>`
+      + (h ? `<path d="M${x} 13h27" stroke="#e07a7a" stroke-width="1.6"/><path d="M${x + 15} 6h9M${x + 15} 10h9" stroke="#111" stroke-width="1.6"/>` : '')
+      + '<path d="' + (h ? [19, 25, 31, 37] : [9, 16, 23, 30, 37]).map(y => `M${x + 4} ${y}h19`).join('') + '" stroke="#8a94a3" stroke-width="1.2"/>';
+    return '<svg viewBox="-2 0 68 44" width="68" height="44"><rect x="-1" y=".5" width="66" height="43" rx="2" fill="#fff" stroke="#94a3b8"/>' + half(2, false) + half(35, head) + '<path d="M32 1v42" stroke="#b4b4b4"/></svg>';
+  }
   const ys = head ? [27, 34, 41, 48] : [13, 20, 27, 34, 41, 48];
   return '<svg viewBox="0 0 46 60" width="34" height="44"><rect x="1" y="1" width="44" height="58" fill="#fff" stroke="#e07a7a" stroke-width="2"/>'
     + (head ? '<path d="M1 19h44" stroke="#e07a7a" stroke-width="2"/><path d="M29 8h11M29 14h11" stroke="#111" stroke-width="2.2"/><path d="M7 8h19M7 14h19" stroke="#c2c8d0" stroke-width="1.6" stroke-dasharray="1.5 2"/>' : '')
@@ -1553,6 +1562,7 @@ function paperIcon(head) {                    // صورة مصغرة للورق�
 }
 function createNotebook() {                     // ورق مسطر A4: مع الموضوع (17 سطرًا) أو عادي (18)، وتحت كل أيقونة عدد الأوراق
   for (const i of $('#nbDlg').querySelectorAll('input')) i.value = '';
+  nbSetOr('H', 1); nbSetOr('P', 1);
   $('#nbDlg').classList.remove('hidden');
 }
 const nbNum = id => { const t = $(id).value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); return t ? parseInt(t, 10) : 0; };
@@ -1562,6 +1572,40 @@ async function makeLined(h, n) {                /* h صفحات بعنوان أ�
   const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, look);
   const id = uid(); await dbPut('ann', {}, id);
   await dbPut('meta', {id, name: h ? 'ورق مسطر بالموضوع' : 'ورق مسطر', ...look, pages: h + n, cover: cv.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(libCat ? {modes: {[libCat]: 1}} : {})});   /* يبقى في التصنيف المفتوح */
+}
+/* الورق العرضي: A4 بالعرض فيها صفحتان وخط طي في الوسط. يُصنع ملف PDF عادي فيعمل معه كل ما يعمل مع الملفات.
+   المقاسات بالملّيمتر: برواز على بعد 7، والأسطر بينها 9.4 وآخرها على 193 (17 مع الموضوع، و19 بدونه) */
+function landSheet(head, k) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(297 * k); cv.height = Math.round(210 * k);
+  const x = cv.getContext('2d'), X = 148.5, P = v => v * k;
+  const line = (x1, y1, x2, y2, col, w) => { x.strokeStyle = col; x.lineWidth = P(w); x.beginPath(); x.moveTo(P(x1), P(y1)); x.lineTo(P(x2), P(y2)); x.stroke(); };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.lineCap = 'round';
+  for (const x0 of [0, X]) for (let i = 0; i < (head && x0 ? 17 : 19); i++) line(x0 + 14, 193 - i * 9.4, x0 + 134.5, 193 - i * 9.4, '#555', .35);
+  line(X, 0, X, 210, '#b4b4b4', .35);
+  x.strokeStyle = RED; x.lineWidth = P(.55);
+  for (const x0 of [0, X]) x.strokeRect(P(x0 + 7), P(7), P(134.5), P(196));
+  if (head) {
+    line(X + 7, 29.5, X + 141.5, 29.5, RED, .55);
+    x.fillStyle = '#111'; x.font = `bold ${P(3.9)}px sans-serif`; x.direction = 'rtl'; x.textAlign = 'right';
+    for (const [s, a, y] of [['الموضوع:', 136, 16], ['اليوم:', 136, 25], ['التاريخ:', 70, 25], ['/', 48.5, 25], ['/', 38.5, 25], ['١٤ هـ', 29, 25]]) x.fillText(s, P(X + a), P(y));
+    x.fillStyle = '#555';
+    for (const [a, b, y] of [[13, 118, 16.4], [78, 122, 25.4]]) for (let d = a; d <= b; d += 1.3) x.fillRect(P(X + d), P(y - .2), P(.4), P(.4));
+  }
+  x.fillStyle = '#fff'; x.strokeStyle = RED; x.lineWidth = P(.55);
+  for (const x0 of [0, X]) { x.fillRect(P(x0 + 69.75), P(200), P(9), P(6)); x.strokeRect(P(x0 + 69.75), P(200), P(9), P(6)); }
+  return cv;
+}
+async function makeLand(h, n) {                  /* h أوراق بعنوان (في اليمين) أولًا، ثم n أوراق بدون عنوان */
+  const L = globalThis.PDFLib, pdf = await L.PDFDocument.create(), bold = await pdf.embedFont(L.StandardFonts.HelveticaBold), MM = 72 / 25.4, img = {};
+  for (let i = 0; i < h + n; i++) {
+    const head = i < h, page = pdf.addPage([297 * MM, 210 * MM]);
+    img[head] ||= await pdf.embedPng(landSheet(head, 200 / 25.4).toDataURL('image/png'));
+    page.drawImage(img[head], {x: 0, y: 0, width: 297 * MM, height: 210 * MM});
+    for (const [num, x0] of [[2 * i + 1, 148.5], [2 * i + 2, 0]]) { const t = String(num), size = 4 * MM; page.drawText(t, {x: (x0 + 74.25) * MM - bold.widthOfTextAtSize(t, size) / 2, y: (210 - 204.4) * MM, size, font: bold, color: L.rgb(.07, .07, .07)}); }
+  }
+  const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * 210 / 297); cv.getContext('2d').drawImage(landSheet(h > 0, 1120 / 297), 0, 0, cv.width, cv.height);
+  const id = uid(); await dbPut('files', new Blob([await pdf.save()], {type: 'application/pdf'}), id); await dbPut('ann', {}, id);
+  await dbPut('meta', {id, name: h ? 'ورق أفقي بالموضوع' : 'ورق أفقي', pages: h + n, cover: cv.toDataURL('image/jpeg', .72), created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(libCat ? {modes: {[libCat]: 1}} : {})});
 }
 /* علامة الحذف على كل صفحة: ورقة شرح، أو آخر صفحة (الملف كله)، أو صفحة مسطرة، أو صفحة PDF */
 async function delPage(i) {
@@ -1624,13 +1668,21 @@ async function createLined() {                  /* «إنشاء»: يصنع ما
   const h = nbNum('#nbCountH'), n = nbNum('#nbCountP');
   if (!(h >= 0 && h <= 100 && n >= 0 && n <= 100) || !(h + n)) { toast('اكتب عدد الأوراق (من 1 إلى 100) تحت الأيقونة'); return; }
   $('#nbDlg').classList.add('hidden');
-  await makeLined(h, n);
+  const wH = nbTwo('H'), wN = nbTwo('P'), one = [wH ? 0 : h, wN ? 0 : n], two = [wH ? h : 0, wN ? n : 0];
+  if (one[0] + one[1]) await makeLined(...one);
+  if (two[0] + two[1]) { toast('جارٍ تجهيز الورق…', 0); try { await makeLand(...two); toast('', 1); } catch (e) { console.error(e); toast('تعذّر إنشاء الورق'); } }
   showLibrary();
 }
-$('#nbIconH').innerHTML = paperIcon(true) + '<span>مع الموضوع</span>'; $('#nbIconP').innerHTML = paperIcon(false) + '<span>عادي</span>';
 for (const [b, i] of [['#nbIconH', '#nbCountH'], ['#nbIconP', '#nbCountP']]) $(b).onclick = () => { $(i).value = $(i).value ? '' : '1'; };
 $('#nbOk').onclick = createLined;
+const nbTwo = k => $('#nbOr' + k + ' .on').dataset.v === '2';
+function nbSetOr(k, v) {
+  for (const b of $('#nbOr' + k).children) b.classList.toggle('on', b.dataset.v === String(v));
+  $('#nbIcon' + k).innerHTML = paperIcon(k === 'H', v === 2) + '<span>' + (k === 'H' ? 'مع الموضوع' : 'عادي') + '</span>';
+}
+for (const k of ['H', 'P']) $('#nbOr' + k).onclick = e => { const b = e.target.closest('button'); if (b) nbSetOr(k, +b.dataset.v); };
 $('#nbCancel').onclick = () => $('#nbDlg').classList.add('hidden');
+nbSetOr('H', 1); nbSetOr('P', 1);
 async function createImageDoc() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.style.display = 'none'; document.body.append(inp);
   inp.onchange = () => { const files = [...inp.files]; inp.remove(); importImages(files); };
