@@ -222,6 +222,14 @@ textarea.txt{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #6
 @keyframes barIn{from{opacity:0;transform:translate(calc(-50% + var(--ox,0px)),calc(var(--oy,0px) + var(--sy,16px)))}to{opacity:1;transform:translate(calc(-50% + var(--ox,0px)),var(--oy,0px))}}
 .pop.anim{animation:barIn .24s cubic-bezier(.2,.8,.3,1)}
 #lpDlg,#mgDlg,#mgBusy{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:70;padding:20px}#lpDlg.hidden,#mgDlg.hidden,#mgBusy.hidden{display:none}
+#mgDlg label{font-size:14px;font-weight:700}#mgDlg input{height:46px;font-size:22px}
+.lpNum{display:inline-block;min-width:22px;padding:0 6px;border-radius:7px;background:#a3d65c;color:#1a2e05;text-align:center;font-weight:700}
+#roDlg{position:fixed;inset:0;background:#f1f5f9;z-index:70;display:flex;flex-direction:column;gap:6px;padding:10px;text-align:center}#roDlg.hidden{display:none}#roDlg h3{margin:0;font-size:15px;overflow-wrap:anywhere}#roDlg small{color:#475569}
+#roGrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;padding:4px}
+#roGrid button{position:relative;border:2px solid #cbd5e1;border-radius:10px;background:#fff;padding:3px 3px 26px;min-height:120px;font:inherit}
+#roGrid button img{width:100%;display:block}#roGrid button.on{border-color:#0f766e;box-shadow:0 0 0 3px #2dd4bf}
+#roGrid button .lpNum{position:absolute;bottom:3px;left:50%;transform:translateX(-50%)}
+#roDlg .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}#roDlg .bar .btn{justify-content:center;height:42px}
 #mgBusy{z-index:80;background:#f1f5f9;font-weight:700}
 #lpDlg .box,#mgDlg .box{background:#fff;border-radius:14px;padding:12px;width:min(280px,100%);display:flex;flex-direction:column;gap:7px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #lpDlg h3,#mgDlg h3{margin:0 0 3px;font-size:15px;overflow-wrap:anywhere}#lpDlg .btn,#mgDlg .btn{justify-content:center;height:38px}
@@ -516,7 +524,7 @@ body.focus #focusBtn{display:block}
 #libBar{position:fixed;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:30;background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#libBar.hidden{display:none}
 #libBar .btn{justify-content:center}#libBar .btn:first-child{flex:1;background:#b91c1c;color:#fff}
 </style>
-<script>window.WEB_VER=36</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+<script>window.WEB_VER=37</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
 </head>
 <body>
 
@@ -653,8 +661,9 @@ body.focus #focusBtn{display:block}
   <div id="expParts" class="btns"></div>
   <div class="btns"><button class="btn hidden" id="expMk">إنشاء الملف وإرساله</button><button class="btn sec hidden" id="expSv">حفظ على الجهاز</button><button class="btn sec hidden" id="expImg">🖼 إرسال كصورة</button><button class="btn" id="expGo">تجهيز الملف</button><button class="btn hidden" id="expShare">مشاركة</button><button class="btn hidden" id="expSave">حفظ على الجهاز</button><button class="btn ghost" id="expClose">إغلاق</button></div>
 </div></div>
-<div id="lpDlg" class="hidden"><div class="box"><h3></h3><button class="btn" id="lpMerge">🔗 دمج</button><button class="btn danger" id="lpDel">🗑 حذف</button><button class="btn ghost" id="lpNo">إلغاء</button></div></div>
-<div id="mgDlg" class="hidden"><div class="box"><h3 id="mgTitle"></h3><select id="mgTo"></select><input id="mgAt" inputmode="numeric" placeholder="رقم الصفحة"><small id="mgHint"></small><button class="btn" id="mgOk">إنشاء</button><button class="btn ghost" id="mgNo">إلغاء</button></div></div>
+<div id="lpDlg" class="hidden"><div class="box"><h3></h3><button class="btn" id="lpMerge">🔗 دمج</button><button class="btn" id="lpOrder">↕ إعادة ترتيب الصفحات</button><button class="btn danger" id="lpDel">🗑 حذف</button><button class="btn ghost" id="lpNo">إلغاء</button></div></div>
+<div id="mgDlg" class="hidden"><div class="box"><h3 id="mgTitle"></h3><label for="mgAt">إلى رقم:</label><input id="mgAt" inputmode="numeric" autocomplete="off"><small id="mgHint"></small><button class="btn" id="mgOk">دمج</button><button class="btn ghost" id="mgNo">إلغاء</button></div></div>
+<div id="roDlg" class="hidden"><h3></h3><small>اضغط الصفحة، ثم اضغط المكان الذي تريده لها</small><div id="roGrid"></div><div class="bar"><button class="btn" id="roOk">حفظ الترتيب</button><button class="btn ghost" id="roNo">إلغاء</button></div></div>
 <div id="mgBusy" class="hidden"><div>جارٍ الدمج…</div></div>
 <div id="nbDlg" class="hidden"><div class="box">
   <h3>ورق مسطر</h3>
@@ -1128,29 +1137,34 @@ async function showLibrary() {
 }
 /* ----- الضغطة المطولة على الملف: دمج أو حذف ----- */
 const libNum = new Map();
+function numTitle(h, pre, b) {
+  const n = document.createElement('span'); n.className = 'lpNum'; n.textContent = libNum.get(b.id);
+  h.replaceChildren(pre, n, ' · ' + b.name);
+}
 function cardMenu(b, del) {
-  const d = $('#lpDlg'); d.querySelector('h3').textContent = `${libNum.get(b.id)} · ${b.name}`;
+  const d = $('#lpDlg'); numTitle(d.querySelector('h3'), '', b);
   $('#lpMerge').onclick = () => { d.classList.add('hidden'); mergeAsk(b); };
+  const ro = $('#lpOrder'); ro.style.display = b.pages > 1 && (!b.kind || b.paper === 'lined') ? '' : 'none';
+  ro.onclick = () => { d.classList.add('hidden'); orderAsk(b); };
   $('#lpDel').onclick = () => { d.classList.add('hidden'); del(); };
   $('#lpNo').onclick = () => d.classList.add('hidden');
   d.classList.remove('hidden');
 }
 async function mergeAsk(src) {
-  const others = (await dbAll('meta')).filter(m => m.id !== src.id).sort((a, b) => libNum.get(a.id) - libNum.get(b.id));
+  const others = (await dbAll('meta')).filter(m => m.id !== src.id && libNum.has(m.id));
   if (!others.length) { toast('لا يوجد ملف آخر تدمج فيه'); return; }
-  const sel = $('#mgTo'), at = $('#mgAt'), hint = $('#mgHint'); sel.innerHTML = '';
-  for (const m of others) sel.add(new Option(`${libNum.get(m.id)} · ${m.name} (${m.pages} صفحة)`, m.id));
-  const first = others.find(m => !m.kind); if (first) sel.value = first.id;
-  const max = () => others.find(m => m.id === sel.value).pages + 1;
-  sel.onchange = () => { hint.textContent = `من 1 إلى ${max()} (${max()} تعني في الآخر)`; }; sel.onchange(); at.value = '';
-  $('#mgTitle').textContent = `دمج «${src.name}» داخل:`;
-  $('#mgOk').onclick = async () => {
-    const t = at.value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim(), p = /^\d+$/.test(t) ? +t : 0;
-    if (p < 1 || p > max()) { toast(`اكتب رقم الصفحة من 1 إلى ${max()}`); return; }
-    $('#mgDlg').classList.add('hidden'); await mergeInto(src.id, sel.value, p);
+  const at = $('#mgAt'), hint = $('#mgHint'), dlg = $('#mgDlg');
+  const num = () => +(at.value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim()) || 0;
+  const target = () => others.find(m => libNum.get(m.id) === num());
+  numTitle($('#mgTitle'), 'دمج ', src);
+  at.value = ''; at.oninput = () => { const t = target(); hint.textContent = t ? `${t.name} (${t.pages} صفحة) — تُضاف في آخره` : at.value ? 'لا يوجد ملف آخر بهذا الرقم' : ''; }; at.oninput();
+  const go = async () => {
+    const t = target(); if (!t) { toast('اكتب رقم ملف آخر من المكتبة'); return; }
+    dlg.classList.add('hidden'); await mergeInto(src.id, t.id);
   };
-  $('#mgNo').onclick = () => $('#mgDlg').classList.add('hidden');
-  $('#mgDlg').classList.remove('hidden');
+  $('#mgOk').onclick = go; at.onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('#mgNo').onclick = () => dlg.classList.add('hidden');
+  dlg.classList.remove('hidden'); at.focus();
 }
 /* نسخة PDF من ملف بكل ما كُتب عليه */
 async function asPdf(id) {
@@ -1158,36 +1172,97 @@ async function asPdf(id) {
   try { return await (await buildVectorPdf(S.pages.map((_, k) => k + 1), {set textContent(t) { toast(t, 0); }})).arrayBuffer(); }
   finally { await closeBook(); }
 }
-/* تدخل صفحات src في الملف to بحيث تبدأ من الصفحة p. ملف PDF يُعدَّل هو، وغيره (صورة أو ورق) يخرج منه ملف جديد. ويبقى src كما هو */
-async function mergeInto(srcId, toId, p) {
+/* تُضاف كل صفحات src في آخر الملف to فيبقى برقمه واسمه. الصورة أو الورق المسطر يصير PDF. ويبقى src كما هو */
+async function mergeInto(srcId, toId) {
   const busy = $('#mgBusy'); busy.classList.remove('hidden');
   try {
     const L = globalThis.PDFLib, load = b => L.PDFDocument.load(b, {ignoreEncryption: true});
     const add = await load(await asPdf(srcId));
     let meta = await dbGet('meta', toId), ann = (await dbGet('ann', toId)) || {}, bytes;
-    if (meta.kind) { bytes = await asPdf(toId); ann = {}; const id = uid(); meta = {id, name: meta.name + ' (مدموج)', pages: meta.pages, cover: meta.cover, created: Date.now(), opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(meta.modes ? {modes: meta.modes} : {})}; }
+    if (meta.kind) { bytes = await asPdf(toId); ann = {}; meta = {id: meta.id, name: meta.name, pages: meta.pages, cover: meta.cover, created: meta.created, opened: Date.now(), lastPage: 0, zoom: 1, horiz: false, ...(meta.modes ? {modes: meta.modes} : {}), ...(meta.batch ? {batch: meta.batch} : {})}; }
     else bytes = await (await dbGet('files', toId)).arrayBuffer();
     const doc = await load(bytes);
     if (doc.isEncrypted || add.isEncrypted) { toast('أحد الملفين محمي، لا يمكن دمجه', 3500); return; }
-    const n = doc.getPageCount(), k = add.getPageCount(), before = eMap(meta, n);
-    (await doc.copyPages(add, add.getPageIndices())).forEach((pg, i) => doc.insertPage(p - 1 + i, pg));
+    const n = doc.getPageCount(), k = add.getPageCount(), before = eMap(meta, n), p = n + 1;
+    for (const pg of await doc.copyPages(add, add.getPageIndices())) doc.addPage(pg);
     bytes = await doc.save();
-    /* ما كُتب وما سُجّل من الصفحة p فما بعدها يتحرك مع صفحاته */
-    const cut = before.findIndex(e => e.r === p), moved = {};
-    for (const key in ann) { const x = +key; moved[cut >= 0 && x >= cut ? x + k : x] = ann[key]; }
-    try {
-      const c = await caches.open(E_AUD);
-      for (let q = n; q >= p; q--) { const hit = await c.match(eUrl(meta.id, 'p' + q)); if (hit) { await c.put(eUrl(meta.id, 'p' + (q + k)), hit); await c.delete(eUrl(meta.id, 'p' + q)); } }
-    } catch (e) { console.error(e); }
-    meta.sheets = (meta.sheets || []).map(q => q.r >= p ? {...q, r: q.r + k} : q);
-    Object.assign(meta, {pages: n + k, lastPage: Math.max(0, cut >= 0 ? cut : before.length), view: null});
-    if (p === 1) try {
-      const task = pdfjsLib.getDocument({data: bytes.slice()}), pg = await (await task.promise).getPage(1), v = pg.getViewport({scale: 280 / pg.getViewport({scale: 1}).width});
-      const cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; await pg.render({canvasContext: cv.getContext('2d'), viewport: v}).promise; meta.cover = cv.toDataURL('image/jpeg', .72); task.destroy();
-    } catch (e) { console.error(e); }
-    await dbPut('files', new Blob([bytes], {type: 'application/pdf'}), meta.id); await dbPut('ann', moved, meta.id); await dbPut('meta', meta); S._srcPdf = null;
-    await openBook(meta.id); toast(`دُمج ✓ يبدأ من صفحة ${p}`, 3000);
+    Object.assign(meta, {pages: n + k, lastPage: before.length, view: null});
+    await dbPut('files', new Blob([bytes], {type: 'application/pdf'}), meta.id); await dbPut('ann', ann, meta.id); await dbPut('meta', meta); S._srcPdf = null;
+    await openBook(meta.id); toast(`دُمج ✓ أُضيف من صفحة ${p}`, 3000);
   } catch (e) { console.error(e); toast('تعذّر الدمج'); }
+  finally { busy.classList.add('hidden'); }
+}
+/* ----- إعادة ترتيب صفحات الملف: صور مصغرة، اضغط الصفحة ثم مكانها ----- */
+let roTask = null;
+function roClose() { $('#roDlg').classList.add('hidden'); $('#roGrid').innerHTML = ''; if (roTask) roTask.destroy(); roTask = null; }
+async function orderAsk(b) {
+  const busy = $('#mgBusy'), grid = $('#roGrid'); busy.classList.remove('hidden');
+  try {
+    let meta = await dbGet('meta', b.id);
+    const bytes = meta.kind ? await asPdf(b.id) : await (await dbGet('files', b.id)).arrayBuffer();
+    const task = pdfjsLib.getDocument({data: new Uint8Array(bytes.slice(0))}), doc = await task.promise, n = doc.numPages;
+    grid.innerHTML = ''; roTask = task;
+    const cards = [];
+    for (let r = 1; r <= n; r++) { const c = document.createElement('button'); c.dataset.r = r; c.innerHTML = '<span class="lpNum"></span>'; cards.push(c); grid.append(c); }
+    const number = () => [...grid.children].forEach((c, i) => c.querySelector('.lpNum').textContent = i + 1);
+    let pick = null;
+    cards.forEach(c => c.onclick = () => {
+      if (!pick) { pick = c; c.classList.add('on'); return; }
+      pick.classList.remove('on');
+      if (pick !== c) { const kids = [...grid.children]; if (kids.indexOf(pick) < kids.indexOf(c)) c.after(pick); else c.before(pick); number(); }
+      pick = null;
+    });
+    number(); numTitle($('#roDlg h3'), '', b);
+    $('#roNo').onclick = roClose;
+    $('#roOk').onclick = async () => { const ord = [...grid.children].map(c => +c.dataset.r); roClose(); if (ord.some((r, i) => r !== i + 1)) await orderSave(b.id, ord); };
+    $('#roDlg').classList.remove('hidden'); busy.classList.add('hidden');
+    for (let r = 1; r <= n && roTask === task; r++) {        /* الصور المصغرة واحدة بعد واحدة */
+      const pg = await doc.getPage(r), v = pg.getViewport({scale: 200 / pg.getViewport({scale: 1}).width}), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height;
+      await pg.render({canvasContext: cv.getContext('2d'), viewport: v}).promise;
+      const im = document.createElement('img'); im.src = cv.toDataURL('image/jpeg', .7); cards[r - 1].prepend(im); cv.width = cv.height = 0;
+    }
+  } catch (e) { console.error(e); if (roTask || !busy.classList.contains('hidden')) toast('تعذّر فتح الصفحات'); }
+  finally { busy.classList.add('hidden'); }
+}
+/* ord[i] = رقم الصفحة القديمة التي صارت في المكان i+1. الكتابة والتسجيلات تنتقل مع صفحاتها */
+async function orderSave(id, ord) {
+  const busy = $('#mgBusy'); busy.classList.remove('hidden');
+  try {
+    const meta = await dbGet('meta', id), ann = (await dbGet('ann', id)) || {}, n = ord.length, before = eMap(meta, n);
+    let file = null, cover = null;
+    if (!meta.kind) {
+      const L = globalThis.PDFLib, src = await L.PDFDocument.load(await (await dbGet('files', id)).arrayBuffer(), {ignoreEncryption: true});
+      if (src.isEncrypted) { toast('هذا الملف محمي، لا يمكن ترتيبه'); return; }
+      /* نبدّل أماكن الصفحات داخل الملف نفسه فتبقى الفهرسة والروابط */
+      const pages = src.getPages();
+      for (let i = n - 1; i >= 0; i--) src.removePage(i);
+      for (const r of ord) src.addPage(pages[r - 1]);
+      const bytes = await src.save(); file = new Blob([bytes], {type: 'application/pdf'});
+      if (ord[0] !== 1) try {
+        const task = pdfjsLib.getDocument({data: bytes.slice()}), pg = await (await task.promise).getPage(1), v = pg.getViewport({scale: 280 / pg.getViewport({scale: 1}).width});
+        const cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; await pg.render({canvasContext: cv.getContext('2d'), viewport: v}).promise; cover = cv.toDataURL('image/jpeg', .72); task.destroy();
+      } catch (e) { console.error(e); }
+    }
+    const moved = {}; let at = 0;
+    for (const r of ord) before.forEach((e, k) => { if (e.r !== r) return; if (ann[k]) moved[at] = ann[k]; at++; });
+    for (const k in ann) if (+k >= before.length) moved[k] = ann[k];
+    const where = r => ord.indexOf(r) + 1;
+    try {
+      const c = await caches.open(E_AUD), held = [];
+      for (let q = 1; q <= n; q++) { const hit = await c.match(eUrl(id, 'p' + q)); if (hit) held.push([q, await hit.blob(), new Headers(hit.headers)]); }
+      for (const [q] of held) await c.delete(eUrl(id, 'p' + q));
+      for (const [q, blob, headers] of held) await c.put(eUrl(id, 'p' + where(q)), new Response(blob, {headers}));
+    } catch (e) { console.error(e); }
+    if (meta.sheets) meta.sheets = meta.sheets.map(q => ({...q, r: where(q.r)}));
+    if (meta.kind) {
+      const pg = meta.pg || Array(n).fill(meta.head ? 1 : 0); meta.pg = ord.map(r => pg[r - 1]); meta.head = !!meta.pg[0];
+      const cv = document.createElement('canvas'); cv.width = 280; cv.height = Math.round(280 * NB_H / NB_W); drawSheet(cv.getContext('2d'), 280 / NB_W, 0, meta); cover = cv.toDataURL('image/jpeg', .72);
+    }
+    Object.assign(meta, {lastPage: 0, view: null}, cover ? {cover} : {});
+    if (file) await dbPut('files', file, id);
+    await dbPut('ann', moved, id); await dbPut('meta', meta); S._srcPdf = null;
+    await showLibrary(); toast('حُفظ الترتيب ✓');
+  } catch (e) { console.error(e); toast('تعذّر حفظ الترتيب'); }
   finally { busy.classList.add('hidden'); }
 }
 /* ----- مجموعات الصفحة الأولى: كل يوم وحده، وأجزاء كل تقسيم وحدها ----- */
@@ -2060,7 +2135,7 @@ window.__back = () => {
   const shown = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
   if (window.__scan && window.__scan.back()) return true;
   const ub = document.getElementById('ub-dlg'); if (ub && !ub.hidden) { ub.hidden = true; return true; }
-  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['lpDlg', 'lpNo'], ['mgDlg', 'mgNo'], ['nbDlg', 'nbCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['partDlg', 'partClose'], ['sigDlg', 'sigClose'], ['expDlg'], ['menu']]) {
+  for (const [dlg, btn] of [['dlg', 'dlgCancel'], ['lpDlg', 'lpNo'], ['mgDlg', 'mgNo'], ['roDlg', 'roNo'], ['nbDlg', 'nbCancel'], ['rpDlg'], ['recDlg'], ['rlDlg', 'rlClose'], ['bkDlg', 'bkClose'], ['papDlg', 'papClose'], ['updDlg', 'updClose'], ['partDlg', 'partClose'], ['sigDlg', 'sigClose'], ['expDlg'], ['menu']]) {
     if (!shown(dlg)) continue;
     const c = btn ? document.getElementById(btn) : document.querySelector('#' + dlg + ' [id$="Close"], #' + dlg + ' [id$="Cancel"]');
     if (c) c.click(); else document.getElementById(dlg).classList.add('hidden');
@@ -2070,7 +2145,7 @@ window.__back = () => {
   return false;
 };
 if (!window.Android) {                          /* في المتصفح: زر رجوع الجوال يعمل مثل «رجوع» داخل التطبيق */
-  const open = () => ['viewer', 'scan', 'dlg', 'lpDlg', 'mgDlg', 'nbDlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'partDlg', 'sigDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
+  const open = () => ['viewer', 'scan', 'dlg', 'lpDlg', 'mgDlg', 'roDlg', 'nbDlg', 'rpDlg', 'recDlg', 'rlDlg', 'bkDlg', 'papDlg', 'updDlg', 'partDlg', 'sigDlg', 'expDlg', 'menu'].some(id => { const e = document.getElementById(id); return e && !e.hidden && !e.classList.contains('hidden'); });
   const guard = () => { if (open() && !(history.state && history.state.pdfy)) history.pushState({pdfy: 1}, ''); };
   addEventListener('click', () => setTimeout(guard, 500), true);
   addEventListener('popstate', () => { if (window.__back()) setTimeout(guard, 500); });
